@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Curve Regime Desk</title>
+<style>
+:root{--bg:#060a13;--panel:#0a111f;--panel2:#0e1729;--line:#1a2640;--line2:#253553;--text:#e6ecf5;--mute:#8b9bb4;--dim:#56688a;--acc:#2f63f0;--acc2:#8fb1ff;--up:#f43f5e;--dn:#2dd4bf;--gain:#34d399;--loss:#f43f5e;
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Helvetica,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 var(--sans)}
+a{color:var(--acc2)}
+header.top{display:flex;align-items:center;gap:22px;padding:14px 24px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0b1427,#060a13)}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{display:grid;grid-template-columns:repeat(3,9px);grid-template-rows:repeat(3,5px);gap:2px}
+.mark i{background:var(--acc);border-radius:1px}.mark i:nth-child(2),.mark i:nth-child(5){background:#cfe0ff}
+.brand h1{font:600 22px/1 var(--serif);margin:0;letter-spacing:.01em}
+.brand small{display:block;font:600 9.5px var(--sans);letter-spacing:.2em;color:var(--dim);text-transform:uppercase;margin-top:4px}
+.hdr-r{margin-left:auto;display:flex;gap:18px;align-items:center;color:var(--mute);font-size:12px}
+.live{display:inline-flex;align-items:center;gap:6px}.live:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gain);box-shadow:0 0 8px var(--gain)}
+.dock{position:sticky;top:0;z-index:30;background:rgba(6,10,19,.93);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:10px 24px 10px}
+.drow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.transport{display:flex;gap:4px}
+.transport button{width:34px;height:30px;border-radius:7px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);cursor:pointer;font-size:13px}
+.transport button:hover{border-color:var(--acc)}.transport button.play{background:var(--acc);border-color:var(--acc);width:42px}
+.bigdate{font:600 22px/1 var(--serif);min-width:150px}.bigdate small{display:block;font:11px var(--mono);color:var(--dim);margin-top:3px}
+.scrub{flex:1;min-width:260px;position:relative}
+.scrub input{width:100%;margin:0}
+#overview{width:100%;height:30px;display:block;border-radius:4px;cursor:crosshair;margin-top:4px}
+.params{display:flex;gap:18px;flex-wrap:wrap;margin-top:9px;align-items:center}
+.pg{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.pg output{font:12px var(--mono);color:var(--text);min-width:34px;text-transform:none;letter-spacing:0}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:7px;overflow:hidden}
+.seg button{background:transparent;color:var(--mute);border:0;border-right:1px solid var(--line2);padding:5px 9px;font:600 11px var(--sans);cursor:pointer}
+.seg button:last-child{border-right:0}.seg button.on{background:var(--acc);color:#fff}
+.episodes{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{border:1px solid var(--line2);background:transparent;color:var(--mute);border-radius:999px;padding:3px 10px;font:600 11px var(--sans);cursor:pointer}
+.chip:hover{color:var(--text);border-color:var(--acc)}.chip.on{background:rgba(47,99,240,.18);color:#dbe6ff;border-color:var(--acc)}
+input[type=range]{accent-color:var(--acc)}
+select,input[type=number],input[type=text],textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:6px;padding:5px 8px;font:12px var(--sans)}
+textarea{width:100%;font:12px/1.5 var(--mono);resize:vertical}
+.btn{background:var(--acc);border:0;color:#fff;border-radius:7px;padding:6px 12px;font:600 12px var(--sans);cursor:pointer}
+.btn.ghost{background:transparent;border:1px solid var(--line2);color:var(--mute)}.btn.ghost:hover{color:var(--text);border-color:var(--acc)}
+main{padding:18px 24px 60px;display:grid;gap:16px;grid-template-columns:repeat(12,minmax(0,1fr))}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.s12{grid-column:span 12}.s8{grid-column:span 8}.s7{grid-column:span 7}.s6{grid-column:span 6}.s5{grid-column:span 5}.s4{grid-column:span 4}
+@media(max-width:1180px){.panel{grid-column:span 12!important}}
+.ph{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.ph h2{font:600 18px var(--serif);margin:0}.ph .sub{color:var(--mute);font-size:12px}
+.eyebrow{font:700 10px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--acc2)}
+.sec{grid-column:span 12;display:flex;align-items:center;gap:12px;margin-top:10px}
+.sec h3{font:600 13px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--mute);margin:0;white-space:nowrap}
+.sec:after{content:"";flex:1;height:1px;background:var(--line)}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.mute{color:var(--mute)}.dim{color:var(--dim)}
+.gain{color:var(--gain)}.loss{color:var(--loss)}.up{color:var(--up)}.dn{color:var(--dn)}
+table.t{width:100%;border-collapse:collapse;font-size:12px}
+table.t th{color:var(--dim);font-weight:600;text-align:right;padding:5px 6px;border-bottom:1px solid var(--line);font-size:10px;text-transform:uppercase;letter-spacing:.07em;white-space:nowrap}
+table.t td{padding:5px 6px;text-align:right;border-bottom:1px solid #111b2e;font-family:var(--mono);white-space:nowrap}
+table.t td:first-child,table.t th:first-child{text-align:left;font-family:var(--sans)}
+table.t tr.hl td{background:rgba(47,99,240,.12)}
+table.t tr[data-jump]{cursor:pointer}table.t tr[data-jump]:hover td{background:#0f1a30}
+.dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:7px;vertical-align:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+.tile .k{font-size:10px;color:var(--mute);text-transform:uppercase;letter-spacing:.07em;font-weight:600}
+.tile .v{font:600 18px/1.3 var(--mono)}.tile .d{font:11px var(--mono);color:var(--dim)}
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) 290px;gap:20px;border-left:4px solid var(--rc);padding-left:16px}
+@media(max-width:700px){.hero{grid-template-columns:1fr}}
+.rname{font:600 44px/1.05 var(--serif);color:var(--rc);margin:6px 0 6px;letter-spacing:-.01em}
+.rmeta{font:13px var(--mono);color:var(--text)}
+.why{color:#c8d3e6;margin:10px 0;font-size:14px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.lbl{font:700 10px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:4px}
+.cols ul{margin:0;padding-left:16px}.cols li{margin:2px 0}
+.risk{margin-top:10px;font-size:12px;color:#fca5b4}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font:600 11px var(--sans);border:1px solid var(--line2);color:var(--mute)}
+.pill.warn{border-color:#a16207;color:#fde68a;background:rgba(161,98,7,.15)}
+.pbar{display:grid;grid-template-columns:96px 1fr 40px;align-items:center;gap:8px;font-size:11px;margin:3px 0}
+.pbar .b{height:7px;background:#14203a;border-radius:4px;overflow:hidden}.pbar .b i{display:block;height:100%}
+.chartwrap{position:relative}
+.tip{position:absolute;pointer-events:none;background:rgba(10,17,31,.96);border:1px solid var(--line2);border-radius:8px;padding:8px 10px;font:11px/1.5 var(--mono);display:none;z-index:5;min-width:170px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+svg text{fill:var(--dim);font:10px var(--mono)}
+svg .grid{stroke:#14203a}
+.legend{display:flex;gap:6px;flex-wrap:wrap}
+.legend .chip i{display:inline-block;width:10px;height:2px;vertical-align:3px;margin-right:6px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px 14px;margin-bottom:10px}
+.ctl label{display:flex;flex-direction:column;gap:4px;font-size:10px;color:var(--mute);text-transform:uppercase;letter-spacing:.07em;font-weight:600}
+.ctl label span.val{font:12px var(--mono);color:var(--text);text-transform:none;letter-spacing:0}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}
+.kv>div{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.kv .k{font-size:10px;color:var(--mute);text-transform:uppercase;letter-spacing:.07em;font-weight:600}.kv .v{font:600 16px var(--mono)}
+.callout{background:linear-gradient(90deg,rgba(47,99,240,.16),rgba(47,99,240,.02));border:1px solid #23407f;border-radius:9px;padding:10px 12px;margin:8px 0;font-size:13px}
+.badge{display:inline-block;padding:3px 10px;border-radius:6px;font:700 12px var(--sans);color:#081020}
+.flex{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.heat td{text-align:center!important;font-size:11px}
+.alert{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #111b2e;font-size:12px}
+.alert b{font-family:var(--mono)}
+.kbd{font:11px var(--mono);border:1px solid var(--line2);border-radius:4px;padding:0 5px;color:var(--mute)}
+footer{padding:0 24px 40px;color:var(--dim);font-size:11.5px}
+.nav{display:flex;gap:4px}.nav a{color:var(--mute);text-decoration:none;font:600 12px var(--sans);padding:6px 10px;border-radius:6px}.nav a:hover{background:var(--panel2);color:var(--text)}
+@media(max-width:1000px){.nav{display:none}}
+[id$="-sec"],#hero{scroll-margin-top:150px}
+.news-item{padding:10px 2px;border-bottom:1px solid #111b2e}
+.news-item a{color:var(--text);text-decoration:none;font-weight:600;font-size:13.5px}.news-item a:hover{color:var(--acc2)}
+.news-meta{display:flex;gap:8px;align-items:center;font:11px var(--mono);color:var(--dim);margin-bottom:3px}
+.news-item p{margin:4px 0 0;color:var(--mute);font-size:12px}
+.tchip{font:700 10px var(--sans);padding:1px 7px;border-radius:999px;letter-spacing:.04em}
+.cme input{width:58px;background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:5px;padding:3px 5px;font:12px var(--mono);text-align:right}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="mark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div><h1>Curve Regime Desk</h1><small>US Rates · Regime · Policy · RV</small></div></div>
+  <nav class="nav"><a href="#hero">Regime</a><a href="#fedwatch-sec">Fed Watch</a><a href="#news-sec">News</a><a href="#scen-sec">Scenario</a><a href="#risk-sec">Risk</a><a href="#bt-sec">Backtest</a></nav>
+  <div class="hdr-r"><span class="live" id="dataStamp"></span>
+    <span><span class="kbd">Space</span> play · <span class="kbd">←</span><span class="kbd">→</span> day · <span class="kbd">⇧</span>+arrows month</span></div>
+</header>
+
+<div class="dock">
+  <div class="drow">
+    <div class="transport">
+      <button id="bStart" title="Start">⏮</button><button id="bBack" title="Back 1M">◀</button>
+      <button id="bPlay" class="play" title="Play/Pause (Space)">▶</button>
+      <button id="bFwd" title="Fwd 1M">▶︎</button><button id="bEnd" title="Latest">⏭</button>
+    </div>
+    <div class="seg" id="speedSeg"><button data-v="1" class="on">1d</button><button data-v="5">1w</button><button data-v="21">1m</button></div>
+    <div class="bigdate" id="bigDate"></div>
+    <div class="scrub"><input type="range" id="scrub" min="0" value="0"><canvas id="overview"></canvas></div>
+  </div>
+  <div class="params">
+    <div class="pg">Window <div class="seg" id="hSeg"><button data-v="5">1W</button><button data-v="21" class="on">1M</button><button data-v="63">3M</button><button data-v="126">6M</button><button data-v="252">1Y</button></div></div>
+    <div class="pg">Curve <select id="pairSel"></select></div>
+    <div class="pg">Noise band <input type="range" id="thr" min="1" max="30" value="6"><output id="thrO">6bp</output></div>
+    <div class="pg">Confirm <input type="range" id="deb" min="1" max="15" value="3"><output id="debO">3d</output></div>
+    <div class="pg">View <div class="seg" id="spanSeg"><button data-v="252">1Y</button><button data-v="756">3Y</button><button data-v="1260" class="on">5Y</button><button data-v="2520">10Y</button><button data-v="99999">All</button></div></div>
+    <label class="pg"><input type="checkbox" id="pit" checked> Point-in-time stats</label>
+  </div>
+  <div class="episodes" id="episodes"></div>
+</div>
+
+<main>
+  <section class="panel s8" id="hero"></section>
+  <section class="panel s4"><div class="ph"><h2>Market state</h2><span class="sub" id="tilesSub"></span></div><div class="tiles" id="tiles"></div></section>
+
+  <section class="panel s12">
+    <div class="ph"><div><div class="eyebrow">Regime tape</div><h2>Yields, curve & regime ribbon</h2></div>
+      <div class="legend" id="ovl"></div></div>
+    <div class="chartwrap" id="main"></div>
+  </section>
+
+  <section class="panel s6"><div class="ph"><div><div class="eyebrow">Shape</div><h2>Curve snapshot & move by tenor</h2></div><span class="sub" id="curveSub"></span></div><div id="curve"></div></section>
+  <section class="panel s6"><div class="ph"><div><div class="eyebrow">Institutional RV</div><h2>PCA factors & rich/cheap</h2></div><span class="sub">2y trailing window · 8 tenors</span></div><div id="pca"></div></section>
+
+  <div class="sec"><h3>Regime statistics</h3></div>
+  <section class="panel s7"><div class="ph"><div><div class="eyebrow">What happens next</div><h2>Conditional forward behaviour</h2></div>
+    <span class="pg">Horizon <select id="fwdH"><option value="5">1W</option><option value="21" selected>1M</option><option value="63">3M</option></select></span></div>
+    <div id="fwd"></div><p class="dim" style="margin:8px 0 0;font-size:11px">Overlapping observations; n<sub>eff</sub> = n / horizon and t-stat uses n<sub>eff</sub>. "Continuation" = slope keeps moving in the regime's direction (level for parallel regimes).</p></section>
+  <section class="panel s5"><div class="ph"><div><div class="eyebrow">Markov</div><h2>Transition matrix</h2></div><span class="sub" id="tmSub"></span></div><div id="tm"></div></section>
+  <section class="panel s6"><div class="ph"><div><div class="eyebrow">Change detection</div><h2>Regime shifts & structural-break alerts</h2></div></div><div id="shifts"></div></section>
+  <section class="panel s6"><div class="ph"><div><div class="eyebrow">Analog engine</div><h2>Nearest historical analogs</h2></div><span class="sub">8-tenor move vector, Euclidean</span></div><div id="analogs"></div></section>
+
+  <div class="sec"><h3>Central bank lab</h3></div>
+  <section class="panel s7">
+    <div class="ph"><div><div class="eyebrow">Policy rule</div><h2>Taylor rule vs. Fed funds</h2></div>
+      <div class="seg" id="ruleSeg"><button data-v="t93">Taylor 1993</button><button data-v="bal" class="on">Balanced</button><button data-v="inr">Inertial</button></div></div>
+    <div class="ctl">
+      <label>Neutral r* <span class="val" id="rstarO"></span><input type="range" id="rstar" min="-0.5" max="2.5" step="0.05" value="1"></label>
+      <label>Inflation target <span class="val" id="pistarO"></span><input type="range" id="pistar" min="1" max="3" step="0.1" value="2"></label>
+      <label>Inflation weight a<sub>π</sub> <span class="val" id="aO"></span><input type="range" id="ta" min="0" max="1.5" step="0.05" value="0.5"></label>
+      <label>Gap weight a<sub>y</sub> <span class="val" id="bO"></span><input type="range" id="tb" min="0" max="1.5" step="0.05" value="1"></label>
+      <label>Smoothing ρ <span class="val" id="rhoO"></span><input type="range" id="rho" min="0" max="0.95" step="0.05" value="0"></label>
+      <label>Inflation gauge <select id="infl"><option value="corepce">Core PCE YoY</option><option value="cpi">Headline CPI YoY</option></select></label>
+    </div>
+    <div id="taylorKV" class="kv"></div>
+    <div class="chartwrap" id="taylor"></div>
+    <p class="dim" style="font-size:11px;margin:6px 0 0">i = r* + π + a<sub>π</sub>(π − π*) + a<sub>y</sub>·(−Okun·(u − u*)), Okun = 2, u* = CBO NAIRU. Macro data lagged 45 days for release timing. Negative values = implied shadow rate.</p>
+  </section>
+  <section class="panel s5"><div class="ph"><div><div class="eyebrow">Calendar</div><h2>Event risk & Fed pricing</h2></div></div><div id="events"></div></section>
+
+  <div class="sec" id="fedwatch-sec"><h3>Fed watch</h3></div>
+  <section class="panel s12">
+    <div class="ph"><div><div class="eyebrow">Market-implied policy path</div><h2>FOMC meeting probabilities</h2></div>
+      <div class="flex">
+        <label class="pg"><input type="checkbox" id="fwAuto" checked> Auto basis</label>
+        <span class="pg">Bill − EFFR basis <input type="range" id="fwBasis" min="-30" max="40" step="1" value="0"><output id="fwBasisO"></output></span>
+        <a class="btn ghost" href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html" target="_blank" rel="noopener">Open CME FedWatch ↗</a>
+      </div></div>
+    <div id="fwKV" class="kv"></div>
+    <div class="grid2">
+      <div><div class="lbl">Decision probabilities by meeting</div><div id="fwTable"></div>
+        <div class="lbl" style="margin-top:12px">Target-range probabilities (cumulative, binary-tree method)</div><div id="fwMatrix" style="overflow-x:auto"></div></div>
+      <div><div class="lbl">Implied policy path vs. Taylor rule</div><div id="fwPath"></div>
+        <div class="lbl" style="margin-top:8px">Pricing history — expected move at next meeting & over 12 months</div><div id="fwHist"></div></div>
+    </div>
+    <div class="lbl" style="margin-top:14px">Your CME FedWatch read — paste probabilities from the CME tool to find where the T-bill curve disagrees</div>
+    <div id="fwCme"></div>
+    <p class="dim" style="font-size:11px;margin:8px 0 0">Built from FRED T-bill yields (1M, 3M, 6M, 1Y, converted to act/360) minus a bill–EFFR basis, with the rate assumed constant between meetings and probabilities split into 25bp steps (the same binary tree CME FedWatch uses on fed funds futures). Auto basis = 1y median of (1M bill − EFFR) on days with no FOMC meeting inside 35 days. CME's official FedWatch API is a paid CME product. Bills carry supply and term-premium noise, so treat gaps under ~15pp against CME as noise.</p>
+  </section>
+  <section class="panel s8" id="news-sec"><div class="ph"><div><div class="eyebrow">Live feed · federalreserve.gov</div><h2>Fed news & communications</h2></div><span class="sub" id="newsSub"></span></div>
+    <div class="flex" style="margin-bottom:10px"><div class="seg" id="newsSeg"><button data-v="all" class="on">All</button><button data-v="Monetary policy">Policy</button><button data-v="Speech">Speeches</button><button data-v="Testimony">Testimony</button><button data-v="Press">Press</button></div>
+      <input type="text" id="newsQ" placeholder="Search (e.g. Powell, inflation, balance sheet)" style="flex:1;min-width:180px"></div>
+    <div id="news" style="max-height:620px;overflow:auto"></div></section>
+  <section class="panel s4"><div class="ph"><div><div class="eyebrow">Fed-speak</div><h2>Tone meter & speakers</h2></div></div><div id="tone"></div></section>
+
+  <section class="panel s12" id="scen-sec">
+    <div class="ph"><div><div class="eyebrow">Hypothesis engine</div><h2>Scenario → curve → regime → P&L</h2></div>
+      <div class="flex"><span class="pg">DV01 / leg <input type="number" id="dv01" value="10" min="1" step="1" style="width:70px"> $k/bp</span></div></div>
+    <div class="episodes" id="presets" style="margin:0 0 10px"></div>
+    <div class="grid2">
+      <div>
+        <div class="ctl" style="grid-template-columns:1fr 1fr">
+          <label>Fed path vs. priced (12m) <span class="val" id="polO"></span><input type="range" id="pol" min="-200" max="200" step="5" value="-75"></label>
+          <label>Term premium <span class="val" id="tpO"></span><input type="range" id="tp" min="-100" max="100" step="5" value="15"></label>
+          <label>Inflation expectations <span class="val" id="beO"></span><input type="range" id="be" min="-75" max="75" step="5" value="5"></label>
+          <label>Growth / r* (parallel) <span class="val" id="grO"></span><input type="range" id="gr" min="-75" max="75" step="5" value="0"></label>
+        </div>
+        <div id="scenCurve"></div>
+      </div>
+      <div><div id="scenOut"></div></div>
+    </div>
+    <p class="dim" style="font-size:11px;margin:8px 0 0">Factor loadings: policy = Nelson-Siegel slope (λ=3y), term premium = 1 − NS(λ=5y), inflation = 0.5 + 0.5·TP loading, growth = parallel. Score = scenario P&L ÷ 1σ historical move of that trade over the window horizon.</p>
+  </section>
+
+  <div class="sec" id="risk-sec"><h3>Risk & carry</h3></div>
+  <section class="panel s6"><div class="ph"><div><div class="eyebrow">Carry</div><h2>Carry & roll-down (3m, funded at EFFR)</h2></div></div><div id="carry"></div></section>
+  <section class="panel s6"><div class="ph"><div><div class="eyebrow">Risk</div><h2>Trade risk: VaR, hedge ratios & stress replay</h2></div>
+    <select id="riskTr"></select></div><div id="risk"></div></section>
+
+  <div class="sec" id="bt-sec"><h3>Backtest & journal</h3></div>
+  <section class="panel s12">
+    <div class="ph"><div><div class="eyebrow">Hypothesis tester</div><h2>Systematic regime strategy backtest</h2></div><span class="sub">Entry signal at close t, exit t+H · non-overlapping · no carry/costs · split at cursor = in-sample / out-of-sample</span></div>
+    <div class="ctl">
+      <label>Trade <select id="btAct"></select></label>
+      <label>Hold <select id="btH"><option value="5">1W</option><option value="21" selected>1M</option><option value="63">3M</option></select></label>
+      <label>Slope z-score (1y) <select id="btZ"><option value="none">Any</option><option value="lt">z below −k</option><option value="gt">z above +k</option></select></label>
+      <label>k <span class="val" id="btZtO"></span><input type="range" id="btZt" min="0.5" max="3" step="0.25" value="1.5"></label>
+      <label>Fed cycle <select id="btFed"><option value="any">Any</option><option value="CUTTING">Cutting</option><option value="HIKING">Hiking</option><option value="HOLD">On hold</option></select></label>
+      <label>Curve sign <select id="btInv"><option value="any">Any</option><option value="inv">Inverted</option><option value="pos">Positive</option></select></label>
+    </div>
+    <div class="flex" style="margin-bottom:10px"><span class="lbl" style="margin:0">Regime filter</span><div class="episodes" id="btRegs" style="margin:0"></div></div>
+    <div class="grid2"><div class="chartwrap" id="btChart"></div><div id="btStats"></div></div>
+  </section>
+
+  <section class="panel s6"><div class="ph"><div><div class="eyebrow">Discipline</div><h2>Hypothesis journal</h2></div><span class="sub">Saved in this browser</span></div>
+    <div class="ctl" style="grid-template-columns:2fr 1fr 1fr">
+      <label>Thesis<input type="text" id="jThesis" placeholder="e.g. Dec cut + sticky core → twist steepener"></label>
+      <label>Trade<select id="jTr"></select></label>
+      <label>Horizon<select id="jH"><option value="21">1M</option><option value="63" selected>3M</option><option value="126">6M</option></select></label>
+    </div>
+    <button class="btn" id="jAdd">Log hypothesis at cursor date</button>
+    <div id="journal" style="margin-top:10px"></div></section>
+  <section class="panel s6"><div class="ph"><div><div class="eyebrow">Pitch</div><h2>Trade memo generator</h2></div><div class="flex"><button class="btn" id="memoGen">Generate</button><button class="btn ghost" id="memoCopy">Copy</button></div></div>
+    <textarea id="memo" rows="20" placeholder="Click Generate to draft a structured memo from the current regime, policy rule, scenario and best expression."></textarea></section>
+</main>
+<footer>Data: FRED (H.15 Treasury CMT, EFFR, TIPS, breakevens, ICE BofA HY OAS, BLS, BEA, CBO). Refresh with <span class="kbd">python3 fetch_data.py</span>. Analytics are research tools, not investment advice; backtests exclude carry, financing and transaction costs.</footer>
+
+<script src="data.js"></script>
+<script>
+"use strict";
+// ================= utils =================
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ok=v=>v!=null&&isFinite(v);
+function sgn(v,d=0){if(!ok(v))return'—';const r=+v.toFixed(d);if(r===0)return(0).toFixed(d);return(r>0?'+':'−')+Math.abs(r).toFixed(d);}
+function f(v,d=2){return ok(v)?v.toFixed(d):'—';}
+function money(v){if(!ok(v))return'—';const a=Math.abs(v);const s=a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e3?(a/1e3).toFixed(0)+'k':a.toFixed(0);return(v<0?'−$':'+$')+s;}
+const pl=v=>!ok(v)?'':v>0?'gain':v<0?'loss':'';
+const yc=v=>!ok(v)?'':v>0?'up':v<0?'dn':'';
+function Phi(x){const t=1/(1+0.2316419*Math.abs(x));const d=0.3989423*Math.exp(-x*x/2);const p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p;}
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const std=a=>{const m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/Math.max(1,a.length-1));};
+function ticks(a,b,n=5){const span=b-a||1,s0=span/n,mag=10**Math.floor(Math.log10(s0)),r=s0/mag,step=(r<1.5?1:r<3?2:r<7?5:10)*mag,out=[];for(let v=Math.ceil(a/step)*step;v<=b+1e-9;v+=step)out.push(+v.toFixed(10));return out;}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ================= data =================
+const D=window.FI_DATA,N=D.dates.length,DATES=D.dates;
+const DT=DATES.map(d=>Date.parse(d)/864e5);
+const M=D.monthly,MD=M.dates,NM=MD.length,MT=MD.map(d=>Date.parse(d)/864e5);
+const MI=new Int32Array(N);{let m=-1;for(let i=0;i<N;i++){while(m+1<NM&&MT[m+1]<=DT[i]-45)m++;MI[i]=m;}}
+const FFM=new Array(NM).fill(null);{const acc={};for(let i=0;i<N;i++){const k=DATES[i].slice(0,7);const a=acc[k]||(acc[k]={s:0,n:0});if(ok(D.ff[i])){a.s+=D.ff[i];a.n++;}}MD.forEach((d,m)=>{const a=acc[d.slice(0,7)];if(a&&a.n)FFM[m]=a.s/a.n;});}
+const FLY=DATES.map((_,i)=>ok(D.y2[i])&&ok(D.y5[i])&&ok(D.y10[i])?(2*D.y5[i]-D.y2[i]-D.y10[i])*100:null);
+const idxOf=date=>{let lo=0,hi=N-1;while(lo<hi){const mid=(lo+hi+1)>>1;if(DATES[mid]<=date)lo=mid;else hi=mid-1;}return lo;};
+const TEN=[{k:'y3m',m:.25,l:'3M'},{k:'y1',m:1,l:'1Y'},{k:'y2',m:2,l:'2Y'},{k:'y5',m:5,l:'5Y'},{k:'y7',m:7,l:'7Y'},{k:'y10',m:10,l:'10Y'},{k:'y20',m:20,l:'20Y'},{k:'y30',m:30,l:'30Y'}];
+const TK=TEN.map(t=>t.k),TM=Object.fromEntries(TEN.map(t=>[t.k,t.m])),TL=Object.fromEntries(TEN.map(t=>[t.k,t.l]));
+const PAIRS={'2s10s':['y2','y10'],'3m10y':['y3m','y10'],'2s30s':['y2','y30'],'5s30s':['y5','y30'],'2s5s':['y2','y5'],'10s30s':['y10','y30']};
+const HL={5:'1W',21:'1M',63:'3M',126:'6M',252:'1Y'};
+
+const REG={
+ BULL_ST:{n:'Bull Steepener',s:'Bull St',c:'#34d399',dir:1,lvl:-1,why:'Front end rallies harder than the long end — the market is pulling Fed cuts forward.',macro:'Early easing cycle · growth scare with a reactive Fed · falling front-end real rates',play:['2s10s / 2s30s steepeners (DV01-neutral)','Long SR3 strip / receive 1y1y SOFR','Overweight 2y–5y vs. 30y'],risk:'Hawkish data surprise re-prices the front end; long-end supply indigestion.'},
+ BEAR_ST:{n:'Bear Steepener',s:'Bear St',c:'#fb923c',dir:1,lvl:1,why:'Long end sells off harder than the front — term premium, inflation compensation or supply.',macro:'Fiscal deficits & heavy coupon issuance · QT · reflation · Fed credibility doubts',play:['5s30s steepeners','Pay 10y/30y swaps or short TY/UB','Long 10y breakevens'],risk:'Flight-to-quality or weak growth data snaps the long end back.'},
+ BULL_FL:{n:'Bull Flattener',s:'Bull Fl',c:'#60a5fa',dir:-1,lvl:-1,why:'Long end rallies harder — duration demand, disinflation, growth fears.',macro:'Late cycle · disinflation · risk-off flight to quality · credible Fed on hold',play:['Long 10y/30y (TY, US, UB)','2s10s / 5s30s flatteners','Receive long-end swaps'],risk:'Term-premium rebuild or upside inflation prints.'},
+ BEAR_FL:{n:'Bear Flattener',s:'Bear Fl',c:'#f43f5e',dir:-1,lvl:1,why:'Front end sells off harder — the market is pricing more hikes / fewer cuts.',macro:'Hiking cycle · hot inflation or labour data · hawkish Fed communication',play:['Short 2y (TU) / pay 1y SOFR','2s10s flatteners','Sell SR3 futures; front-end payer spreads'],risk:'Growth accident forces a pivot (SVB, March 2023).'},
+ TWIST_ST:{n:'Twist Steepener',s:'Tw St',c:'#facc15',dir:1,lvl:0,why:'Front yields fall while long yields rise — easing the market treats as a policy mistake.',macro:'Dovish Fed amid sticky inflation · central-bank independence concerns',play:['Aggressive 2s10s / 2s30s steepeners','Long breakevens','Front-end receivers vs. long-end payers'],risk:'Fed re-asserts credibility; long end rallies.'},
+ TWIST_FL:{n:'Twist Flattener',s:'Tw Fl',c:'#a78bfa',dir:-1,lvl:0,why:'Front yields rise while long yields fall — credible tightening crushing inflation expectations.',macro:'Volcker-style tightening · late-cycle hikes into slowing growth',play:['2s10s flatteners','Long 30y vs. short 2y','Short breakevens'],risk:'Fed blinks; front end rallies violently.'},
+ PAR_UP:{n:'Parallel Sell-off',s:'Par ↑',c:'#f472b6',dir:0,lvl:1,why:'Whole curve moves up together — a pure level shock.',macro:'Broad repricing higher of r* / growth',play:['Short DV01 across the curve','Trim receivers','Stay curve-neutral'],risk:'Level mean-reverts once data cools.'},
+ PAR_DN:{n:'Parallel Rally',s:'Par ↓',c:'#22d3ee',dir:0,lvl:-1,why:'Whole curve moves down together — a pure level shock.',macro:'Broad repricing lower of growth / r*',play:['Long duration','Receive 5y/10y','Stay curve-neutral'],risk:'Re-acceleration in activity data.'},
+ RANGE:{n:'Range / Carry',s:'Range',c:'#64748b',dir:0,lvl:0,why:'Neither level nor slope moved more than the noise band.',macro:'Low realized vol · data lull · well-anchored Fed',play:['Carry & roll-down (5y–7y sector)','Short gamma / sell vol','PCA rich/cheap relative value'],risk:'Vol regime break on a data surprise.'},
+};
+const RKEYS=Object.keys(REG);
+function classify(df,db,thr){const ds=db-df,dl=(df+db)/2;
+ if(Math.abs(ds)<thr)return Math.abs(dl)<thr?'RANGE':(dl>0?'PAR_UP':'PAR_DN');
+ const st=ds>0;
+ if(Math.sign(df)!==Math.sign(db)&&Math.abs(df)>=thr/2&&Math.abs(db)>=thr/2)return st?'TWIST_ST':'TWIST_FL';
+ return dl<0?(st?'BULL_ST':'BULL_FL'):(st?'BEAR_ST':'BEAR_FL');}
+
+// trades: weights = DV01 units (+ long, − short). P&L(bp) = −Σ w·Δy
+const TR={};
+for(const p in PAIRS){const[a,b]=PAIRS[p];TR['st_'+p]={n:p+' steepener',w:{[a]:1,[b]:-1}};TR['fl_'+p]={n:p+' flattener',w:{[a]:-1,[b]:1}};}
+Object.assign(TR,{fly:{n:'2s5s10s fly (long belly)',w:{y5:1,y2:-.5,y10:-.5}},flys:{n:'2s5s10s fly (short belly)',w:{y5:-1,y2:.5,y10:.5}},
+ l2:{n:'Long 2y',w:{y2:1}},s2:{n:'Short 2y',w:{y2:-1}},l5:{n:'Long 5y',w:{y5:1}},l10:{n:'Long 10y',w:{y10:1}},s10:{n:'Short 10y',w:{y10:-1}},l30:{n:'Long 30y',w:{y30:1}},s30:{n:'Short 30y',w:{y30:-1}}});
+function trPnl(k,i,j){const w=TR[k].w;let p=0;for(const t in w){const a=D[t][i],b=D[t][j];if(!ok(a)||!ok(b))return null;p+=-w[t]*(b-a)*100;}return p;}
+function trShift(k,sh){const w=TR[k].w;let p=0;for(const t in w)p+=-w[t]*sh[t];return p;}
+
+const EPIS=[
+ {n:'Lehman',a:'2008-09-12',b:'2008-12-31'},{n:'Taper tantrum',a:'2013-05-01',b:'2013-07-05'},{n:'Trump 2016',a:'2016-11-08',b:'2016-12-15'},
+ {n:'2019 insurance cuts',a:'2019-05-01',b:'2019-09-03'},{n:'COVID dash-for-cash',a:'2020-03-06',b:'2020-03-18'},{n:'Jun-22 CPI shock',a:'2022-06-09',b:'2022-06-14'},
+ {n:'SVB',a:'2023-03-08',b:'2023-03-17'},{n:'Term-premium Oct-23',a:'2023-07-31',b:'2023-10-19'},{n:'First cut Sep-24',a:'2024-09-10',b:'2024-10-31'},{n:'Tariff shock Apr-25',a:'2025-04-02',b:'2025-04-11'}];
+const FOMC=['2026-01-28','2026-03-18','2026-04-29','2026-06-17','2026-07-29','2026-09-16','2026-10-28','2026-12-09'];
+const FOMCD=(D.fomc&&D.fomc.length?D.fomc.map(x=>x.d):FOMC),FOMCT=FOMCD.map(d=>Date.parse(d)/864e5);
+const PRESETS=[
+ {n:'Dovish pivot',pol:-100,tp:5,be:5,gr:0},{n:'Hawkish surprise',pol:75,tp:10,be:-10,gr:0},{n:'Fiscal / term premium',pol:0,tp:60,be:10,gr:0},
+ {n:'Recession scare',pol:-150,tp:-15,be:-20,gr:-25},{n:'Fed independence shock',pol:-100,tp:50,be:35,gr:0},{n:'Stagflation',pol:50,tp:40,be:40,gr:-20},
+ {n:'Flight to quality',pol:-25,tp:-50,be:-10,gr:0},{n:'Soft landing',pol:-25,tp:-10,be:-5,gr:10}];
+
+// ================= state =================
+const S={i:N-1,h:21,pair:'2s10s',thr:6,deb:3,span:1260,speed:1,playing:false,pit:true,fwdH:21,
+ ov:{y10:1,y2:1,ff:1,y30:0,be10:0,r10:0},
+ tay:{rstar:1,pistar:2,a:.5,b:1,rho:0,infl:'corepce',okun:2},
+ scen:{pol:-75,tp:15,be:5,gr:0},fw:{auto:true,basis:0},newsCat:'all',newsQ:'',dv01:10,riskTr:'st_2s10s',
+ bt:{regs:new Set(['BULL_ST']),act:'st_2s10s',H:21,z:'none',zt:1.5,fed:'any',inv:'any'}};
+const OVL=[{k:'y10',l:'10Y',c:'#e6ecf5'},{k:'y2',l:'2Y',c:'#8fb1ff'},{k:'y30',l:'30Y',c:'#c4b5fd'},{k:'ff',l:'EFFR',c:'#fbbf24'},{k:'be10',l:'10Y BE',c:'#34d399'},{k:'r10',l:'10Y real',c:'#f472b6'}];
+let C={};
+
+// ================= core compute =================
+function computeCore(){
+ const[fk,bk]=PAIRS[S.pair],F=D[fk],B=D[bk],h=S.h;
+ const spr=new Array(N).fill(null),dF=new Array(N).fill(null),dB=new Array(N).fill(null),raw=new Array(N).fill(null),sm=new Array(N).fill(null);
+ for(let i=0;i<N;i++){if(ok(F[i])&&ok(B[i]))spr[i]=(B[i]-F[i])*100;
+  if(i>=h&&ok(F[i])&&ok(F[i-h])&&ok(B[i])&&ok(B[i-h])){dF[i]=(F[i]-F[i-h])*100;dB[i]=(B[i]-B[i-h])*100;raw[i]=classify(dF[i],dB[i],S.thr);}}
+ let cur=null,cand=null,cnt=0;
+ for(let i=0;i<N;i++){const r=raw[i];if(r==null){cur=null;cand=null;cnt=0;continue;}
+  if(cur==null)cur=r;else if(r!==cur){if(r===cand)cnt++;else{cand=r;cnt=1;}if(cnt>=S.deb){cur=r;cand=null;cnt=0;}}else{cand=null;cnt=0;}sm[i]=cur;}
+ const z=new Array(N).fill(null);{const W=252;let s=0,s2=0,n=0;for(let i=0;i<N;i++){const v=spr[i];if(ok(v)){s+=v;s2+=v*v;n++;}if(i>=W){const o=spr[i-W];if(ok(o)){s-=o;s2-=o*o;n--;}}if(n>=60&&ok(v)){const mu=s/n,sd=Math.sqrt(Math.max(1e-9,s2/n-mu*mu));z[i]=(v-mu)/sd;}}}
+ const fed=DATES.map((_,i)=>{if(i<126||!ok(D.ff[i])||!ok(D.ff[i-126]))return'HOLD';const d=D.ff[i]-D.ff[i-126];return d>.24?'HIKING':d<-.24?'CUTTING':'HOLD';});
+ const shifts=[],runs=[];let rs=0;
+ for(let i=1;i<=N;i++){if(i===N||sm[i]!==sm[i-1]){if(sm[i-1]!=null)runs.push({r:sm[i-1],a:rs,b:i-1});rs=i;if(i<N&&sm[i]!=null&&sm[i-1]!=null)shifts.push({i,from:sm[i-1],to:sm[i]});}}
+ // CUSUM on standardized daily slope changes (two-sided, k=0.5, h=5)
+ const cus=[];{let gp=0,gn=0;const ds=[];for(let i=1;i<N;i++){if(!ok(spr[i])||!ok(spr[i-1]))continue;ds.push(spr[i]-spr[i-1]);if(ds.length<120)continue;const w=ds.slice(-250,-20),m=mean(w),sd=std(w)||1;const x=(ds[ds.length-1]-m)/sd;gp=Math.max(0,gp+x-.5);gn=Math.max(0,gn-x-.5);if(gp>5){cus.push({i,dir:1});gp=0;gn=0;}else if(gn>5){cus.push({i,dir:-1});gp=0;gn=0;}}}
+ C={...C,spr,dF,dB,raw,sm,z,fed,shifts,runs,cus};
+}
+function computeStats(){
+ const H=S.fwdH,lim=S.pit?S.i:N-1,sm=C.sm,spr=C.spr;
+ const fs={};RKEYS.forEach(k=>fs[k]={n:0,sS:0,sS2:0,s10:0,hit:0,days:0,runs:0,runLen:0});
+ let tot=0;
+ for(let i=0;i<=lim;i++){const r=sm[i];if(!r)continue;fs[r].days++;tot++;
+  if(i+H<=lim&&ok(spr[i])&&ok(spr[i+H])&&ok(D.y10[i+H])){const dS=spr[i+H]-spr[i],d10=(D.y10[i+H]-D.y10[i])*100,o=fs[r],R=REG[r];o.n++;o.sS+=dS;o.sS2+=dS*dS;o.s10+=d10;
+   const good=R.dir!==0?Math.sign(dS)===R.dir:R.lvl!==0?Math.sign(d10)===R.lvl:Math.abs(dS)<S.thr*1.5;if(good)o.hit++;}}
+ C.runs.forEach(u=>{if(u.b<=lim){fs[u.r].runs++;fs[u.r].runLen+=u.b-u.a+1;}});
+ RKEYS.forEach(k=>{const o=fs[k];o.share=tot?o.days/tot:0;o.mS=o.n?o.sS/o.n:null;o.m10=o.n?o.s10/o.n:null;o.hr=o.n?o.hit/o.n:null;
+  const sd=o.n>1?Math.sqrt(Math.max(0,o.sS2/o.n-o.mS*o.mS)):null;o.neff=Math.max(1,Math.floor(o.n/H));o.t=sd?o.mS/(sd/Math.sqrt(o.neff)):null;o.avgRun=o.runs?o.runLen/o.runs:null;});
+ const tm={};RKEYS.forEach(a=>{tm[a]={};RKEYS.forEach(b=>tm[a][b]=0);});
+ for(let i=0;i+S.h<=lim;i+=S.h){const a=sm[i],b=sm[i+S.h];if(a&&b)tm[a][b]++;}
+ C.st={fs,tm,lim};
+}
+function strength(i){if(!ok(C.dF[i]))return null;const ss=[],ll=[];for(let k=Math.max(S.h,i-252);k<=i;k++){if(ok(C.dF[k])){ss.push(C.dB[k]-C.dF[k]);ll.push((C.dF[k]+C.dB[k])/2);}}
+ if(ss.length<20)return null;const rms=a=>Math.sqrt(mean(a.map(x=>x*x)))||1;
+ const dS=C.dB[i]-C.dF[i],dL=(C.dF[i]+C.dB[i])/2,zS=dS/rms(ss),zL=dL/rms(ll),pS=Phi(zS),pB=Phi(zL);
+ return{zS,zL,dS,dL,sdS:rms(ss),sdL:rms(ll),q:{BULL_ST:pS*(1-pB),BEAR_ST:pS*pB,BULL_FL:(1-pS)*(1-pB),BEAR_FL:(1-pS)*pB}};}
+
+// ---------- PCA ----------
+function eig(A){const n=A.length,a=A.map(r=>r.slice()),v=A.map((_,i)=>A.map((_,j)=>i===j?1:0));
+ for(let sw=0;sw<60;sw++){let off=0;for(let p=0;p<n;p++)for(let q=p+1;q<n;q++)off+=a[p][q]**2;if(off<1e-14)break;
+  for(let p=0;p<n;p++)for(let q=p+1;q<n;q++){if(Math.abs(a[p][q])<1e-15)continue;const th=(a[q][q]-a[p][p])/(2*a[p][q]);const t=(th>=0?1:-1)/(Math.abs(th)+Math.sqrt(th*th+1));const c=1/Math.sqrt(t*t+1),s=t*c;
+   for(let k=0;k<n;k++){const akp=a[k][p],akq=a[k][q];a[k][p]=c*akp-s*akq;a[k][q]=s*akp+c*akq;}
+   for(let k=0;k<n;k++){const apk=a[p][k],aqk=a[q][k];a[p][k]=c*apk-s*aqk;a[q][k]=s*apk+c*aqk;}
+   for(let k=0;k<n;k++){const vkp=v[k][p],vkq=v[k][q];v[k][p]=c*vkp-s*vkq;v[k][q]=s*vkp+c*vkq;}}}
+ const idx=[...Array(n).keys()].sort((x,y)=>a[y][y]-a[x][x]);return{vals:idx.map(k=>a[k][k]),vecs:idx.map(k=>v.map(r=>r[k]))};}
+function cov(rows){const n=rows.length,m=rows[0].length,mu=Array(m).fill(0);rows.forEach(r=>r.forEach((x,j)=>mu[j]+=x/n));const c=Array.from({length:m},()=>Array(m).fill(0));
+ rows.forEach(r=>{for(let p=0;p<m;p++)for(let q=p;q<m;q++)c[p][q]+=(r[p]-mu[p])*(r[q]-mu[q]);});for(let p=0;p<m;p++)for(let q=p;q<m;q++){c[p][q]/=n-1;c[q][p]=c[p][q];}return{c,mu};}
+function pcaAt(i,W=504){const rows=[],lev=[];for(let k=Math.max(1,i-W+1);k<=i;k++){const r=[],l=[];let g=true;for(const t of TK){const v=D[t][k],p=D[t][k-1];if(!ok(v)||!ok(p)){g=false;break;}r.push((v-p)*100);l.push(v*100);}if(g){rows.push(r);lev.push(l);}}
+ if(rows.length<120)return null;
+ const e=eig(cov(rows).c);const V=e.vecs.slice(0,3);
+ if(V[0].reduce((a,b)=>a+b,0)<0)V[0]=V[0].map(x=>-x);if(V[1][7]-V[1][0]<0)V[1]=V[1].map(x=>-x);if(V[2][3]-(V[2][0]+V[2][7])/2<0)V[2]=V[2].map(x=>-x);
+ const tot=e.vals.reduce((a,b)=>a+b,0);
+ const dy=TK.map(t=>ok(D[t][i])&&ok(D[t][Math.max(0,i-S.h)])?(D[t][i]-D[t][Math.max(0,i-S.h)])*100:0);
+ const fac=V.map(v=>v.reduce((s,x,j)=>s+x*dy[j],0)),facZ=fac.map((x,k)=>x/Math.sqrt(e.vals[k]*S.h));
+ const L=cov(lev),eL=eig(L.c),VL=eL.vecs.slice(0,3);
+ const res=lev.map(l=>{const c=l.map((x,j)=>x-L.mu[j]);const rec=Array(8).fill(0);VL.forEach(v=>{const s=v.reduce((a,x,j)=>a+x*c[j],0);v.forEach((x,j)=>rec[j]+=s*x);});return c.map((x,j)=>x-rec[j]);});
+ const last=res[res.length-1],sdR=TK.map((_,j)=>std(res.map(r=>r[j]))||1);
+ return{V,ve:e.vals.slice(0,3).map(x=>x/tot),fac,facZ,res:last,resZ:last.map((x,j)=>x/sdR[j]),n:rows.length};}
+
+// ---------- Taylor ----------
+function computeTaylor(){const T=S.tay,inf=M[T.infl],rule=new Array(NM).fill(null);
+ for(let m=0;m<NM;m++){const p=inf[m],u=M.unrate[m],us=M.nairu[m];if(!ok(p)||!ok(u)||!ok(us))continue;let r=T.rstar+p+T.a*(p-T.pistar)+T.b*(-T.okun*(u-us));
+  if(T.rho>0&&m>0&&ok(FFM[m-1]))r=T.rho*FFM[m-1]+(1-T.rho)*r;rule[m]=r;}C.rule=rule;}
+
+// ---------- scenario ----------
+const NSL=(t,l)=>(1-Math.exp(-t/l))/(t/l);
+function scenShift(){const s=S.scen,o={};TEN.forEach(t=>{const tp=1-NSL(t.m,5);o[t.k]=s.pol*NSL(t.m,3)+s.tp*tp+s.be*(.5+.5*tp)+s.gr;});return o;}
+function trVol(k,i,H){const a=[];for(let j=Math.max(H,i-504);j<=i;j+=1){const p=trPnl(k,j-H,j);if(ok(p))a.push(p);}return a.length>30?std(a):null;}
+
+// ---------- backtest ----------
+function sig(i){const b=S.bt,r=C.sm[i];if(!r)return false;if(b.regs.size&&!b.regs.has(r))return false;
+ if(b.z!=='none'){const z=C.z[i];if(!ok(z))return false;if(b.z==='lt'&&!(z<-b.zt))return false;if(b.z==='gt'&&!(z>b.zt))return false;}
+ if(b.fed!=='any'&&C.fed[i]!==b.fed)return false;
+ if(b.inv!=='any'){const s=C.spr[i];if(!ok(s))return false;if(b.inv==='inv'&&s>=0)return false;if(b.inv==='pos'&&s<0)return false;}return true;}
+function runBacktest(){const H=S.bt.H,tr=[];let i=260;while(i+H<N){if(sig(i)){const p=trPnl(S.bt.act,i,i+H);if(ok(p)){tr.push({i,j:i+H,p});i+=H;continue;}}i++;}C.bt=tr;}
+function tstats(t,H){if(!t.length)return null;const ps=t.map(x=>x.p),n=ps.length,m=mean(ps),sd=n>1?std(ps):0;let eq=0,pk=0,dd=0;ps.forEach(p=>{eq+=p;pk=Math.max(pk,eq);dd=Math.min(dd,eq-pk);});
+ return{n,hit:ps.filter(p=>p>0).length/n,m,sd,sh:sd?m/sd*Math.sqrt(252/H):null,t:sd?m/(sd/Math.sqrt(n)):null,tot:eq,dd,best:Math.max(...ps),worst:Math.min(...ps)};}
+
+// ================= rendering helpers =================
+function pathD(a,b,get,X,Y,step=1){let d='',pen=false;for(let k=a;k<=b;k+=step){const v=get(k);if(!ok(v)){pen=false;continue;}d+=(pen?'L':'M')+X(k).toFixed(1)+','+Y(v).toFixed(1);pen=true;}return d;}
+function dateTicks(a,b){const span=b-a,out=[],ys=span>5000?4:span>2600?2:1;for(let k=a+1;k<=b;k++){const p=DATES[k-1],c=DATES[k];if(p.slice(0,4)!==c.slice(0,4)){if(+c.slice(0,4)%ys===0)out.push([k,c.slice(0,4)]);}else if(span<700&&p.slice(5,7)!==c.slice(5,7)&&['04','07','10'].includes(c.slice(5,7)))out.push([k,c.slice(0,7)]);}return out;}
+const rc=r=>REG[r]?REG[r].c:'#1e293b';
+
+// ---------- hero ----------
+function renderHero(){const i=S.i,r=C.sm[i]||'RANGE',raw=C.raw[i],R=REG[r],st=strength(i),[fk,bk]=PAIRS[S.pair];
+ let a=i;while(a>0&&C.sm[a-1]===r)a--;
+ const pend=raw&&raw!==r?`<span class="pill warn">Raw signal: ${REG[raw].n} — awaiting ${S.deb}d confirmation</span>`:`<span class="pill">Confirmed · ${i-a+1}d old (since ${DATES[a]})</span>`;
+ let q='';
+ if(st){const lim=Math.max(S.thr*3,Math.abs(st.dS)*1.25,Math.abs(st.dL)*1.25,st.sdS*2,st.sdL*2);const Sz=260,c=Sz/2,sc=v=>v/lim*(c-14);
+  const pts=[];for(let k=Math.max(S.h,i-40);k<=i;k++)if(ok(C.dF[k]))pts.push([c+sc((C.dF[k]+C.dB[k])/2),c-sc(C.dB[k]-C.dF[k]),k]);
+  const tb=sc(S.thr);
+  q=`<svg width="${Sz}" height="${Sz}" style="display:block;margin:auto">
+   <rect x="${c}" y="0" width="${c}" height="${c}" fill="${REG.BEAR_ST.c}" opacity=".07"/><rect x="0" y="0" width="${c}" height="${c}" fill="${REG.BULL_ST.c}" opacity=".07"/>
+   <rect x="0" y="${c}" width="${c}" height="${c}" fill="${REG.BULL_FL.c}" opacity=".07"/><rect x="${c}" y="${c}" width="${c}" height="${c}" fill="${REG.BEAR_FL.c}" opacity=".07"/>
+   <line x1="${c}" x2="${c}" y1="0" y2="${Sz}" stroke="#253553"/><line y1="${c}" y2="${c}" x1="0" x2="${Sz}" stroke="#253553"/>
+   <rect x="${c-tb}" y="${c-tb}" width="${2*tb}" height="${2*tb}" fill="none" stroke="#56688a" stroke-dasharray="3 3"/>
+   <text x="8" y="16" style="fill:${REG.BULL_ST.c}">BULL STEEP</text><text x="${Sz-8}" y="16" text-anchor="end" style="fill:${REG.BEAR_ST.c}">BEAR STEEP</text>
+   <text x="8" y="${Sz-8}" style="fill:${REG.BULL_FL.c}">BULL FLAT</text><text x="${Sz-8}" y="${Sz-8}" text-anchor="end" style="fill:${REG.BEAR_FL.c}">BEAR FLAT</text>
+   <text x="${Sz-4}" y="${c-4}" text-anchor="end">level →</text><text x="${c+4}" y="28">slope ↑</text>
+   <polyline points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="${R.c}" stroke-opacity=".45" stroke-width="1.4"/>
+   ${pts.map((p,k)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${k===pts.length-1?0:1.8}" fill="${rc(C.sm[p[2]])}" opacity="${(.2+.8*k/pts.length).toFixed(2)}"/>`).join('')}
+   <circle cx="${pts.length?pts[pts.length-1][0]:c}" cy="${pts.length?pts[pts.length-1][1]:c}" r="11" fill="${R.c}" opacity=".18"/>
+   <circle cx="${pts.length?pts[pts.length-1][0]:c}" cy="${pts.length?pts[pts.length-1][1]:c}" r="5" fill="${R.c}" stroke="#fff" stroke-width="1.5"/></svg>
+   <div style="margin-top:8px">${['BULL_ST','BEAR_ST','BULL_FL','BEAR_FL'].map(k=>`<div class="pbar"><span>${REG[k].n}</span><span class="b"><i style="width:${(st.q[k]*100).toFixed(0)}%;background:${REG[k].c}"></i></span><span class="num">${(st.q[k]*100).toFixed(0)}%</span></div>`).join('')}
+   <div class="dim" style="font-size:10.5px;margin-top:4px">Quadrant probability from z-scored slope (${sgn(st.zS,1)}σ) and level (${sgn(st.zL,1)}σ) moves vs trailing year. Trail = last 40 sessions.</div></div>`;}
+ $('#hero').innerHTML=`<div class="hero" style="--rc:${R.c}"><div>
+  <div class="eyebrow">Current regime · ${S.pair} · ${HL[S.h]} window · ${S.thr}bp band</div>
+  <div class="rname">${R.n}</div>
+  <div class="rmeta">${TL[fk]} <span class="${yc(C.dF[i])}">${sgn(C.dF[i])}bp</span> · ${TL[bk]} <span class="${yc(C.dB[i])}">${sgn(C.dB[i])}bp</span> · ${S.pair} <b>${sgn(ok(C.dF[i])?C.dB[i]-C.dF[i]:null)}bp</b> → ${f(C.spr[i],0)}bp (z ${sgn(C.z[i],2)})</div>
+  <div style="margin-top:8px">${pend} <span class="pill">Fed: ${C.fed[i]}</span></div>
+  <p class="why">${R.why}</p>
+  <div class="cols"><div><div class="lbl">Typical macro backdrop</div>${R.macro}<div class="lbl" style="margin-top:10px">History says (next ${HL[S.fwdH]||S.fwdH+'d'})</div>${histLine(r)}</div>
+   <div><div class="lbl">Playbook</div><ul>${R.play.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>
+  <div class="risk">⚠ Key risk: ${R.risk}</div></div><div>${q}</div></div>`;}
+function histLine(r){const o=C.st.fs[r];if(!o||!o.n)return'<span class="dim">Not enough history.</span>';
+ return`<span class="num">${S.pair} ${sgn(o.mS,1)}bp · 10Y ${sgn(o.m10,1)}bp · continuation ${(o.hr*100).toFixed(0)}% · t ${f(o.t,2)} (n<sub>eff</sub> ${o.neff})</span>`;}
+
+// ---------- tiles ----------
+function renderTiles(){const i=S.i,j=Math.max(0,i-S.h),m=MI[i];
+ const T=[];const day=(k,arr,unit='%',d=2,scale=1)=>{const v=arr[i],p=arr[j];T.push(`<div class="tile"><div class="k">${k}</div><div class="v">${ok(v)?(v*scale).toFixed(d)+(unit==='%'?'%':''):'—'}</div><div class="d ${yc(ok(v)&&ok(p)?(v-p):null)}">${ok(v)&&ok(p)?sgn((v-p)*(unit==='%'?100:scale),0)+'bp '+HL[S.h]:'&nbsp;'}</div></div>`);};
+ day('EFFR',D.ff);day('2Y',D.y2);day('10Y',D.y10);day('30Y',D.y30);
+ const sp=C.spr[i],spj=C.spr[j];T.push(`<div class="tile"><div class="k">${S.pair}</div><div class="v">${f(sp,0)}bp</div><div class="d">z ${sgn(C.z[i],2)} · ${sgn(ok(sp)&&ok(spj)?sp-spj:null)}bp</div></div>`);
+ const t310=ok(D.y10[i])&&ok(D.y3m[i])?(D.y10[i]-D.y3m[i])*100:null;T.push(`<div class="tile"><div class="k">3m10y</div><div class="v ${t310<0?'loss':''}">${f(t310,0)}bp</div><div class="d">${t310<0?'INVERTED':'positive'}</div></div>`);
+ T.push(`<div class="tile"><div class="k">2s5s10s fly</div><div class="v">${f(FLY[i],0)}bp</div><div class="d">${sgn(ok(FLY[i])&&ok(FLY[j])?FLY[i]-FLY[j]:null)}bp</div></div>`);
+ day('10Y breakeven',D.be10);day('10Y real',D.r10);day('HY OAS',D.hy);
+ const mv=(k,a)=>T.push(`<div class="tile"><div class="k">${k}</div><div class="v">${m>=0&&ok(a[m])?a[m].toFixed(1)+'%':'—'}</div><div class="d">${m>=0?MD[m].slice(0,7):''}</div></div>`);
+ mv('Core PCE YoY',M.corepce);mv('Unemployment',M.unrate);
+ $('#tiles').innerHTML=T.join('');$('#tilesSub').textContent='Δ over '+HL[S.h];}
+
+// ---------- main chart ----------
+let MG=null;
+function renderMain(){const el=$('#main'),W=el.clientWidth||900,pad={l:46,r:56},H1=240,H2=120,HR=16,G=10,top=6;
+ const end=Math.min(N-1,S.i+Math.round(Math.min(S.span,N)*.05)),start=Math.max(0,end-S.span),pw=W-pad.l-pad.r,X=k=>pad.l+(k-start)/((end-start)||1)*pw,step=Math.max(1,Math.floor((end-start)/pw));
+ const ov=OVL.filter(o=>S.ov[o.k]);let lo=1e9,hi=-1e9;ov.forEach(o=>{for(let k=start;k<=end;k+=step){const v=D[o.k][k];if(ok(v)){lo=Math.min(lo,v);hi=Math.max(hi,v);}}});if(lo>hi){lo=0;hi=5;}const py=(hi-lo)*.08||.3;lo-=py;hi+=py;
+ const Y1=v=>top+H1-(v-lo)/(hi-lo)*H1,t2=top+H1+G;let a2=0,b2=0;for(let k=start;k<=end;k+=step){const v=C.spr[k];if(ok(v)){a2=Math.min(a2,v);b2=Math.max(b2,v);}}const p2=(b2-a2)*.1||10;a2-=p2;b2+=p2;
+ const Y2=v=>t2+H2-(v-a2)/(b2-a2)*H2,tr=t2+H2+G,Ht=tr+HR+22;
+ let s=`<svg width="${W}" height="${Ht}">`;
+ ticks(lo,hi,5).forEach(v=>s+=`<line class="grid" x1="${pad.l}" x2="${W-pad.r}" y1="${Y1(v)}" y2="${Y1(v)}"/><text x="${pad.l-6}" y="${Y1(v)+3}" text-anchor="end">${v.toFixed(1)}%</text>`);
+ ticks(a2,b2,4).forEach(v=>s+=`<line class="grid" x1="${pad.l}" x2="${W-pad.r}" y1="${Y2(v)}" y2="${Y2(v)}"/><text x="${W-pad.r+6}" y="${Y2(v)+3}">${v.toFixed(0)}</text>`);
+ C.runs.forEach(u=>{if(u.b<start||u.a>end)return;const x0=X(Math.max(u.a,start)),x1=X(Math.min(u.b+1,end));s+=`<rect x="${x0}" y="${t2}" width="${Math.max(.5,x1-x0)}" height="${H2}" fill="${rc(u.r)}" opacity=".08"/><rect x="${x0}" y="${tr}" width="${Math.max(.5,x1-x0)}" height="${HR}" fill="${rc(u.r)}"/>`;});
+ s+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${Y2(0)}" y2="${Y2(0)}" stroke="#56688a" stroke-dasharray="3 3"/>`;
+ C.cus.forEach(c=>{if(c.i<start||c.i>end)return;s+=`<path d="M${X(c.i)},${tr-2}l-4,-6h8z" fill="${c.dir>0?'#facc15':'#a78bfa'}"/>`;});
+ ov.forEach(o=>s+=`<path d="${pathD(start,end,k=>D[o.k][k],X,Y1,step)}" fill="none" stroke="${o.c}" stroke-width="${o.k==='y10'?1.6:1.2}"/>`);
+ s+=`<path d="${pathD(start,end,k=>C.spr[k],X,Y2,step)}" fill="none" stroke="#8fb1ff" stroke-width="1.4"/>`;
+ s+=`<text x="${pad.l+4}" y="${t2+12}" style="fill:#8fb1ff">${S.pair} (bp)</text><text x="${pad.l+4}" y="${tr-3}">▲ CUSUM slope breaks</text>`;
+ dateTicks(start,end).forEach(([k,l])=>s+=`<line class="grid" x1="${X(k)}" x2="${X(k)}" y1="${top}" y2="${tr+HR}"/><text x="${X(k)}" y="${tr+HR+14}" text-anchor="middle">${l}</text>`);
+ const cx=X(S.i);s+=`<line x1="${cx}" x2="${cx}" y1="${top}" y2="${tr+HR}" stroke="#fff" stroke-width="1.2"/><circle cx="${cx}" cy="${Y2(C.spr[S.i]??0)}" r="4" fill="#fff"/>`;
+ s+=`<rect id="mainHit" x="${pad.l}" y="0" width="${pw}" height="${tr+HR}" fill="transparent" style="cursor:crosshair"/><line id="mainHov" x1="0" x2="0" y1="${top}" y2="${tr+HR}" stroke="#8b9bb4" stroke-dasharray="2 3" style="display:none"/></svg><div class="tip" id="mainTip"></div>`;
+ el.innerHTML=s;MG={start,end,pad,pw};}
+function mainIdx(e){const r=$('#main').getBoundingClientRect(),x=e.clientX-r.left;return clamp(Math.round(MG.start+(x-MG.pad.l)/MG.pw*(MG.end-MG.start)),0,N-1);}
+
+// ---------- overview ----------
+function renderOverview(){const cv=$('#overview'),dpr=devicePixelRatio||1,W=cv.clientWidth,H=30;cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);g.clearRect(0,0,W,H);
+ for(let x=0;x<W;x++){const k=Math.floor(x/W*N);g.fillStyle=rc(C.sm[k]);g.globalAlpha=.75;g.fillRect(x,0,1,H);}g.globalAlpha=1;
+ let lo=1e9,hi=-1e9;C.spr.forEach(v=>{if(ok(v)){lo=Math.min(lo,v);hi=Math.max(hi,v);}});g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1;g.beginPath();let pen=false;
+ for(let x=0;x<W;x++){const v=C.spr[Math.floor(x/W*N)];if(!ok(v)){pen=false;continue;}const y=H-3-(v-lo)/(hi-lo)*(H-6);pen?g.lineTo(x,y):g.moveTo(x,y);pen=true;}g.stroke();
+ const end=Math.min(N-1,S.i+Math.round(Math.min(S.span,N)*.05)),start=Math.max(0,end-S.span);g.fillStyle='rgba(255,255,255,.12)';g.fillRect(start/N*W,0,(end-start)/N*W,H);
+ g.fillStyle='#fff';g.fillRect(S.i/N*W-1,0,2,H);}
+
+// ---------- curve ----------
+function renderCurve(){const el=$('#curve'),W=el.clientWidth||500,i=S.i,j=Math.max(0,i-S.h),k=Math.max(0,i-252),pad={l:42,r:14},H1=190,H2=86,top=8;
+ const sx=m=>Math.sqrt(m),X=m=>pad.l+(sx(m)-sx(.25))/(sx(30)-sx(.25))*(W-pad.l-pad.r);
+ const cs=[{i:k,c:'#3a4a66',d:'2 3',l:'1Y ago'},{i:j,c:'#8b9bb4',d:'5 4',l:HL[S.h]+' ago'},{i,c:'#ffffff',d:'',l:DATES[i]}];
+ let lo=1e9,hi=-1e9;cs.forEach(c=>TK.forEach(t=>{const v=D[t][c.i];if(ok(v)){lo=Math.min(lo,v);hi=Math.max(hi,v);}}));const p=(hi-lo)*.12||.2;lo-=p;hi+=p;const Y=v=>top+H1-(v-lo)/(hi-lo)*H1;
+ let s=`<svg width="${W}" height="${top+H1+H2+40}">`;ticks(lo,hi,4).forEach(v=>s+=`<line class="grid" x1="${pad.l}" x2="${W-pad.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pad.l-6}" y="${Y(v)+3}" text-anchor="end">${v.toFixed(1)}%</text>`);
+ cs.forEach(c=>{const pts=TEN.filter(t=>ok(D[t.k][c.i])).map(t=>X(t.m).toFixed(1)+','+Y(D[t.k][c.i]).toFixed(1));s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${c.c}" stroke-width="${c.d?1.2:2}" stroke-dasharray="${c.d}"/>`;
+  if(!c.d)TEN.forEach(t=>{if(ok(D[t.k][c.i]))s+=`<circle cx="${X(t.m)}" cy="${Y(D[t.k][c.i])}" r="3.2" fill="${rc(C.sm[i])}" stroke="#fff"/><text x="${X(t.m)}" y="${Y(D[t.k][c.i])-8}" text-anchor="middle" style="fill:#c8d3e6">${D[t.k][c.i].toFixed(2)}</text>`;});});
+ const b0=top+H1+26,dv=TK.map(t=>ok(D[t][i])&&ok(D[t][j])?(D[t][i]-D[t][j])*100:null),mx=Math.max(5,...dv.filter(ok).map(Math.abs)),YB=v=>b0+H2/2-v/mx*(H2/2-8);
+ s+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${YB(0)}" y2="${YB(0)}" stroke="#253553"/><text x="${pad.l-6}" y="${YB(0)+3}" text-anchor="end">Δbp</text>`;
+ TEN.forEach((t,q)=>{const v=dv[q];s+=`<text x="${X(t.m)}" y="${b0-6}" text-anchor="middle" style="fill:#8b9bb4">${t.l}</text>`;if(!ok(v))return;const y0=YB(0),y1=YB(v);s+=`<rect x="${X(t.m)-11}" y="${Math.min(y0,y1)}" width="22" height="${Math.max(1,Math.abs(y1-y0))}" rx="2" fill="${v>0?'#f43f5e':'#2dd4bf'}" opacity=".85"/><text x="${X(t.m)}" y="${v>0?y1-4:y1+11}" text-anchor="middle" style="fill:#e6ecf5">${sgn(v)}</text>`;});
+ s+='</svg>';el.innerHTML=s;$('#curveSub').innerHTML=cs.map(c=>`<span style="color:${c.c==='#3a4a66'?'#56688a':c.c}">━ ${c.l}</span>`).join(' &nbsp;');}
+
+// ---------- PCA ----------
+function renderPCA(){const P=pcaAt(S.i),el=$('#pca');if(!P){el.innerHTML='<p class="dim">Insufficient clean history at this date (30Y gap 2002–06).</p>';return;}
+ const W=el.clientWidth||500,names=['Level','Slope','Curvature'],cols=['#e6ecf5','#8fb1ff','#facc15'];
+ let bars=names.map((n,k)=>{const z=P.facZ[k],w=Math.min(100,Math.abs(z)/3*100);return`<div class="pbar" style="grid-template-columns:78px 1fr 120px"><span>${n} <span class="dim">${(P.ve[k]*100).toFixed(0)}%</span></span><span class="b" style="position:relative;background:#14203a"><i style="position:absolute;${z>=0?'left:50%':'right:50%'};width:${w/2}%;background:${cols[k]}"></i></span><span class="num">${sgn(P.fac[k],1)}bp · ${sgn(z,2)}σ</span></div>`;}).join('');
+ const lw=Math.min(W,520),lh=110,X=q=>30+q/7*(lw-44),Y=v=>lh/2-v*(lh/2-8)/0.8;
+ let lg=`<svg width="${lw}" height="${lh+16}"><line x1="30" x2="${lw-14}" y1="${Y(0)}" y2="${Y(0)}" stroke="#253553"/>`;P.V.forEach((v,k)=>lg+=`<polyline points="${v.map((x,q)=>X(q)+','+Y(x)).join(' ')}" fill="none" stroke="${cols[k]}" stroke-width="1.6"/>`);TEN.forEach((t,q)=>lg+=`<text x="${X(q)}" y="${lh+12}" text-anchor="middle">${t.l}</text>`);lg+='</svg>';
+ let tb=`<table class="t"><thead><tr><th>Tenor</th>${TEN.map(t=>`<th>${t.l}</th>`).join('')}</tr></thead><tbody><tr><td>Residual (bp)</td>${P.res.map(x=>`<td>${sgn(x,1)}</td>`).join('')}</tr><tr><td>z-score</td>${P.resZ.map(z=>`<td style="color:${z>1.5?'#34d399':z<-1.5?'#f43f5e':''};font-weight:${Math.abs(z)>1.5?700:400}">${sgn(z,2)}</td>`).join('')}</tr><tr><td>Signal</td>${P.resZ.map(z=>`<td style="font-family:var(--sans);font-size:10px;color:${z>1.5?'#34d399':z<-1.5?'#f43f5e':'#56688a'}">${z>1.5?'CHEAP':z<-1.5?'RICH':'fair'}</td>`).join('')}</tr></tbody></table>`;
+ const best=P.resZ.map((z,q)=>[z,q]).sort((a,b)=>Math.abs(b[0])-Math.abs(a[0]))[0];
+ el.innerHTML=`<div class="lbl">${HL[S.h]} move decomposed into PCA factors (σ = √λ·h)</div>${bars}<div class="lbl" style="margin-top:10px">Factor loadings</div>${lg}<div class="lbl" style="margin-top:6px">3-factor level residuals — rich/cheap vs curve</div>${tb}
+ <div class="callout" style="font-size:12px">Largest dislocation: <b>${TEN[best[1]].l}</b> is ${best[0]>0?'cheap':'rich'} by ${Math.abs(P.res[best[1]]).toFixed(1)}bp (${sgn(best[0],2)}σ). Express as a PCA-hedged fly: ${best[0]>0?'buy':'sell'} ${TEN[best[1]].l} vs. neighbours, weights set so level & slope exposure ≈ 0.</div>`;}
+
+// ---------- stats ----------
+function renderStats(){const st=C.st,cur=C.sm[S.i];
+ let t=`<table class="t"><thead><tr><th>Regime</th><th>Share</th><th>Avg run</th><th>n<sub>eff</sub></th><th>Δ${S.pair}</th><th>t</th><th>Δ10Y</th><th>Continue</th></tr></thead><tbody>`;
+ RKEYS.forEach(k=>{const o=st.fs[k],R=REG[k];t+=`<tr class="${k===cur?'hl':''}"><td><span class="dot" style="background:${R.c}"></span>${R.n}</td><td>${(o.share*100).toFixed(1)}%</td><td>${o.avgRun?o.avgRun.toFixed(0)+'d':'—'}</td><td>${o.n?o.neff:'—'}</td><td>${sgn(o.mS,1)}</td><td style="font-weight:${Math.abs(o.t||0)>2?700:400};color:${Math.abs(o.t||0)>2?'#fde68a':''}">${f(o.t,2)}</td><td class="${yc(o.m10)}">${sgn(o.m10,1)}</td><td>${o.hr!=null?(o.hr*100).toFixed(0)+'%':'—'}</td></tr>`;});
+ $('#fwd').innerHTML=t+'</tbody></table>';
+ let h=`<table class="t heat"><thead><tr><th>from \\ to</th>${RKEYS.map(k=>`<th style="text-align:center;color:${REG[k].c}">${REG[k].s}</th>`).join('')}</tr></thead><tbody>`;
+ RKEYS.forEach(a=>{const row=st.tm[a],tot=RKEYS.reduce((s,b)=>s+row[b],0);h+=`<tr class="${a===cur?'hl':''}"><td style="color:${REG[a].c};font-size:11px">${REG[a].s}</td>${RKEYS.map(b=>{const p=tot?row[b]/tot:0;return`<td style="background:rgba(47,99,240,${(p*.9).toFixed(2)});color:${p>.35?'#fff':'#8b9bb4'}">${tot?Math.round(p*100):'·'}</td>`;}).join('')}</tr>`;});
+ $('#tm').innerHTML=h+'</tbody></table><p class="dim" style="font-size:11px;margin:6px 0 0">Row-normalized % · sampled every '+HL[S.h]+' (non-overlapping). Diagonal = persistence.</p>';
+ $('#tmSub').textContent=`P(regime in ${HL[S.h]} | regime now)`;
+ const sh=C.shifts.filter(x=>x.i<=S.i).slice(-9).reverse(),cu=C.cus.filter(x=>x.i<=S.i).slice(-4).reverse();
+ let al=sh.map(x=>`<div class="alert" data-jump="${x.i}" style="cursor:pointer"><b>${DATES[x.i]}</b><span><span style="color:${REG[x.from].c}">${REG[x.from].n}</span> → <span style="color:${REG[x.to].c};font-weight:600">${REG[x.to].n}</span></span><span class="dim" style="margin-left:auto">${S.i-x.i}d ago</span></div>`).join('');
+ al+=`<div class="lbl" style="margin-top:12px">CUSUM structural breaks in daily ${S.pair} changes (h = 5σ)</div>`+(cu.length?cu.map(x=>`<div class="alert" data-jump="${x.i}" style="cursor:pointer"><b>${DATES[x.i]}</b><span>${x.dir>0?'Persistent steepening drift':'Persistent flattening drift'} detected</span><span class="dim" style="margin-left:auto">${S.i-x.i}d ago</span></div>`).join(''):'<p class="dim">None.</p>');
+ $('#shifts').innerHTML=al;}
+
+// ---------- analogs ----------
+function renderAnalogs(){const i=S.i,h=S.h,H=S.fwdH,use=$('#anaMode')?.value||'now';
+ let tgt;if(use==='scen'){const sh=scenShift();tgt=TK.map(t=>sh[t]);}else tgt=TK.map(t=>ok(D[t][i])&&ok(D[t][i-h])?(D[t][i]-D[t][i-h])*100:0);
+ const cands=[];for(let k=h;k+H<=i-(use==='now'?h:0);k++){let d=0,g=true;for(let q=0;q<8;q++){const a=D[TK[q]][k],b=D[TK[q]][k-h];if(!ok(a)||!ok(b)){g=false;break;}d+=((a-b)*100-tgt[q])**2;}if(g)cands.push([Math.sqrt(d/8),k]);}
+ cands.sort((a,b)=>a[0]-b[0]);const pick=[];for(const c of cands){if(pick.every(p=>Math.abs(p[1]-c[1])>63))pick.push(c);if(pick.length>=7)break;}
+ const fw=pick.map(([d,k])=>({d,k,dS:ok(C.spr[k+H])&&ok(C.spr[k])?C.spr[k+H]-C.spr[k]:null,d10:(D.y10[k+H]-D.y10[k])*100}));
+ const mS=mean(fw.filter(x=>ok(x.dS)).map(x=>x.dS)),m10=mean(fw.map(x=>x.d10));
+ $('#analogs').innerHTML=`<div class="flex" style="margin-bottom:8px"><span class="pg">Match <select id="anaMode"><option value="now"${use==='now'?' selected':''}>Current ${HL[h]} move</option><option value="scen"${use==='scen'?' selected':''}>Hypothesis scenario</option></select></span></div>
+ <table class="t"><thead><tr><th>Analog date</th><th>Regime then</th><th>Dist (bp)</th><th>Next ${HL[H]||H+'d'} Δ${S.pair}</th><th>Δ10Y</th></tr></thead><tbody>${fw.map(x=>`<tr data-jump="${x.k}"><td>${DATES[x.k]}</td><td><span class="dot" style="background:${rc(C.sm[x.k])}"></span>${REG[C.sm[x.k]]?.n||'—'}</td><td>${x.d.toFixed(1)}</td><td>${sgn(x.dS,1)}</td><td class="${yc(x.d10)}">${sgn(x.d10,1)}</td></tr>`).join('')}</tbody></table>
+ <div class="callout" style="font-size:12px">Analog consensus: ${S.pair} <b>${sgn(mS,1)}bp</b>, 10Y <b>${sgn(m10,1)}bp</b> over the following ${HL[H]||H+'d'} (${fw.filter(x=>ok(x.dS)&&Math.sign(x.dS)===Math.sign(mS)).length}/${fw.length} agree). Only uses data before the cursor.</div>`;
+ $('#anaMode').onchange=renderAnalogs;}
+
+// ---------- Taylor ----------
+function renderTaylor(){const T=S.tay,i=S.i,m=MI[i],el=$('#taylor'),W=el.clientWidth||600,H=200,pad={l:40,r:12,t:8,b:20};
+ $('#rstarO').textContent=T.rstar.toFixed(2)+'%';$('#pistarO').textContent=T.pistar.toFixed(1)+'%';$('#aO').textContent=T.a.toFixed(2);$('#bO').textContent=T.b.toFixed(2);$('#rhoO').textContent=T.rho.toFixed(2);
+ const rule=C.rule,mEnd=Math.min(NM-1,Math.max(m,0)+1);let lo=0,hi=1;for(let q=0;q<=mEnd;q++){[rule[q],FFM[q]].forEach(v=>{if(ok(v)){lo=Math.min(lo,v);hi=Math.max(hi,v);}});}
+ const X=q=>pad.l+q/mEnd*(W-pad.l-pad.r),Y=v=>pad.t+H-(v-lo)/(hi-lo)*H;
+ let s=`<svg width="${W}" height="${H+pad.t+pad.b}">`;ticks(lo,hi,5).forEach(v=>s+=`<line class="grid" x1="${pad.l}" x2="${W-pad.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pad.l-5}" y="${Y(v)+3}" text-anchor="end">${v}%</text>`);
+ s+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="#56688a"/>`;
+ for(let q=0;q<=mEnd;q++)if(MD[q].slice(5,7)==='01'&&+MD[q].slice(0,4)%2===0)s+=`<text x="${X(q)}" y="${H+pad.t+15}" text-anchor="middle">${MD[q].slice(0,4)}</text>`;
+ let area='';for(let q=0;q<=mEnd;q++){if(ok(rule[q])&&ok(FFM[q])){const x=X(q);area+=`<line x1="${x}" x2="${x}" y1="${Y(rule[q])}" y2="${Y(FFM[q])}" stroke="${rule[q]>FFM[q]?'#f43f5e':'#2dd4bf'}" stroke-opacity=".25" stroke-width="${Math.max(1,(W-pad.l)/mEnd)}"/>`;}}s+=area;
+ s+=`<path d="${pathD(0,mEnd,q=>FFM[q],X,Y)}" fill="none" stroke="#fbbf24" stroke-width="1.6"/><path d="${pathD(0,mEnd,q=>rule[q],X,Y)}" fill="none" stroke="#8fb1ff" stroke-width="1.6"/>`;
+ if(m>=0)s+=`<line x1="${X(m)}" x2="${X(m)}" y1="${pad.t}" y2="${pad.t+H}" stroke="#fff"/>`;
+ s+=`<text x="${pad.l+6}" y="${pad.t+12}" style="fill:#fbbf24">━ EFFR</text><text x="${pad.l+60}" y="${pad.t+12}" style="fill:#8fb1ff">━ Rule</text><text x="${pad.l+110}" y="${pad.t+12}">shade: red = Fed below rule (too easy), teal = above (too tight)</text></svg>`;el.innerHTML=s;
+ const r=m>=0?rule[m]:null,ff=D.ff[i],gap=ok(r)&&ok(ff)?(r-ff)*100:null,mk2=ok(D.y2[i])&&ok(ff)?(D.y2[i]-ff)*100:null,mk3=ok(D.y3m[i])&&ok(ff)?(D.y3m[i]-ff)*100:null;
+ C.tayNow={r,ff,gap,mk2,mk3};
+ $('#taylorKV').innerHTML=`<div><div class="k">Rule-implied rate</div><div class="v">${f(r,2)}%</div></div><div><div class="k">EFFR</div><div class="v">${f(ff,2)}%</div></div>
+ <div><div class="k">Rule − EFFR</div><div class="v ${gap>0?'loss':'gain'}">${sgn(gap)}bp</div><div class="dim" style="font-size:11px">${!ok(gap)?'':gap>25?'Policy looks too easy → hike risk':gap<-25?'Policy looks too tight → room to cut':'Policy ≈ rule-consistent'}</div></div>
+ <div><div class="k">Priced: 2Y − EFFR</div><div class="v">${sgn(mk2)}bp</div><div class="dim" style="font-size:11px">${ok(mk2)?(mk2<0?'≈ net cuts priced over 2y':'≈ net hikes priced'):''}</div></div>
+ <div><div class="k">Rule vs market</div><div class="v">${ok(gap)&&ok(mk2)?sgn(gap-mk2):'—'}bp</div><div class="dim" style="font-size:11px">+ = market more dovish than rule</div></div>`;}
+
+// ---------- events ----------
+function renderEvents(){const i=S.i,today=DATES[i],up=FOMCD.filter(d=>d>=today).slice(0,4),past=FOMCD.filter(d=>d<today).slice(-2);
+ const t=C.tayNow||{};const days=d=>Math.round((Date.parse(d)-Date.parse(today))/864e5);
+ let s=`<div class="lbl">FOMC decisions (Fed calendar)</div><table class="t"><tbody>${past.map(d=>`<tr><td class="dim">${d}</td><td class="dim">done</td><td class="dim">EFFR after: ${f(D.ff[idxOf(d)+2<N?idxOf(d)+2:N-1],2)}%</td></tr>`).join('')}${up.map(d=>`<tr><td><b>${d}</b></td><td>in ${days(d)}d</td><td>3M−EFFR ${sgn(t.mk3)}bp</td></tr>`).join('')||'<tr><td class="dim" colspan=3>No scheduled meetings loaded</td></tr>'}</tbody></table>`;
+ const ev=['CPI (mid-month, ~8:30 ET)','Payrolls (first Friday)','PCE (end of month)','Refunding statement (Feb/May/Aug/Nov)','2y/5y/7y auctions (last week)','10y/30y auctions (2nd week)'];
+ s+=`<div class="lbl" style="margin-top:12px">Recurring curve catalysts</div><ul style="margin:0;padding-left:16px;color:#c8d3e6">${ev.map(e=>`<li>${e}</li>`).join('')}</ul>`;
+ const r=C.sm[i]||'RANGE';s+=`<div class="callout" style="font-size:12px">Desk read: ${REG[r].n} with ${ok(t.mk2)?Math.abs(t.mk2).toFixed(0)+'bp of '+(t.mk2<0?'cuts':'hikes'):'—'} priced over 2y and the rule at ${f(t.r,2)}%. ${ok(t.gap)&&ok(t.mk2)?(t.gap-t.mk2>40?'Market is well <b>more dovish</b> than the rule → front end vulnerable to hawkish surprises (bear-flattener risk around FOMC).':t.gap-t.mk2<-40?'Market is <b>less dovish</b> than the rule → asymmetric upside for front-end receivers / bull steepeners.':'Market pricing ≈ rule → event risk roughly symmetric; favour carry.'):''}</div>`;
+ $('#events').innerHTML=s;}
+
+// ---------- scenario ----------
+function renderScenario(){const s=S.scen,i=S.i,sh=scenShift();['pol','tp','be','gr'].forEach(k=>$('#'+k+'O').textContent=sgn(s[k])+'bp');
+ const el=$('#scenCurve'),W=el.clientWidth||500,H=170,pad={l:40,r:12},top=10,X=m=>pad.l+(Math.sqrt(m)-.5)/(Math.sqrt(30)-.5)*(W-pad.l-pad.r);
+ const cur=TK.map(t=>D[t][i]),prj=TK.map((t,q)=>ok(cur[q])?cur[q]+sh[t]/100:null);let lo=1e9,hi=-1e9;[...cur,...prj].forEach(v=>{if(ok(v)){lo=Math.min(lo,v);hi=Math.max(hi,v);}});const p=(hi-lo)*.15||.2;lo-=p;hi+=p;const Y=v=>top+H-(v-lo)/(hi-lo)*H;
+ const[fk,bk]=PAIRS[S.pair],reg=classify(sh[fk],sh[bk],S.thr),R=REG[reg];
+ let g=`<svg width="${W}" height="${H+top+40}">`;ticks(lo,hi,4).forEach(v=>g+=`<line class="grid" x1="${pad.l}" x2="${W-pad.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pad.l-5}" y="${Y(v)+3}" text-anchor="end">${v.toFixed(1)}%</text>`);
+ const pts=a=>TEN.map((t,q)=>ok(a[q])?X(t.m)+','+Y(a[q]):null).filter(Boolean).join(' ');
+ TEN.forEach((t,q)=>{if(ok(cur[q]))g+=`<line x1="${X(t.m)}" x2="${X(t.m)}" y1="${Y(cur[q])}" y2="${Y(prj[q])}" stroke="${sh[t.k]>0?'#f43f5e':'#2dd4bf'}" stroke-width="2" opacity=".6"/>`;g+=`<text x="${X(t.m)}" y="${H+top+14}" text-anchor="middle">${t.l}</text><text x="${X(t.m)}" y="${H+top+28}" text-anchor="middle" style="fill:${sh[t.k]>0?'#f43f5e':'#2dd4bf'}">${sgn(sh[t.k])}</text>`;});
+ g+=`<polyline points="${pts(cur)}" fill="none" stroke="#8b9bb4" stroke-dasharray="4 4" stroke-width="1.4"/><polyline points="${pts(prj)}" fill="none" stroke="${R.c}" stroke-width="2.2"/>${TEN.map((t,q)=>ok(prj[q])?`<circle cx="${X(t.m)}" cy="${Y(prj[q])}" r="3" fill="${R.c}"/>`:'').join('')}</svg>`;el.innerHTML=g;
+ const keys=['st_2s10s','st_5s30s','st_2s30s','st_3m10y','fly','l2','l5','l10','l30'],H0=S.h,dv=S.dv01*1000;
+ const rows=keys.map(k=>{const pnl=trShift(k,sh),vol=trVol(k,i,H0);return{k,pnl,vol,sc:ok(vol)?pnl/vol:null};});
+ const best=rows.filter(r=>ok(r.sc)).sort((a,b)=>Math.abs(b.sc)-Math.abs(a.sc))[0];
+ const flip=k=>({st_2s10s:'fl_2s10s',st_5s30s:'fl_5s30s',st_2s30s:'fl_2s30s',st_3m10y:'fl_3m10y',fly:'flys',l2:'s2',l5:null,l10:'s10',l30:'s30'}[k]);
+ const bestName=best?(best.pnl>=0?TR[best.k].n:(flip(best.k)?TR[flip(best.k)].n:'Short '+TR[best.k].n.replace('Long ',''))):'—';
+ C.scenOut={reg,best,bestName,sh};
+ const hs=C.st.fs[reg];
+ $('#scenOut').innerHTML=`<div class="flex"><span class="lbl" style="margin:0">Scenario implies</span><span class="badge" style="background:${R.c}">${R.n}</span><span class="num">${S.pair} ${sgn(sh[bk]-sh[fk])}bp · level ${sgn((sh[fk]+sh[bk])/2)}bp</span></div>
+ <table class="t" style="margin-top:10px"><thead><tr><th>Trade (DV01 ${S.dv01}k/leg)</th><th>Δ bp</th><th>P&L</th><th>1σ ${HL[H0]} (bp)</th><th>Score</th></tr></thead><tbody>
+ ${rows.map(r=>`<tr class="${best&&r.k===best.k?'hl':''}"><td>${TR[r.k].n}</td><td class="${pl(r.pnl)}">${sgn(r.pnl,1)}</td><td class="${pl(r.pnl)}">${money(r.pnl*dv)}</td><td>${f(r.vol,1)}</td><td style="font-weight:${Math.abs(r.sc||0)>1?700:400}">${sgn(r.sc,2)}</td></tr>`).join('')}</tbody></table>
+ <div class="callout">Best risk-adjusted expression: <b>${bestName}</b> — ${best?money(Math.abs(best.pnl)*dv)+' on '+Math.abs(best.sc).toFixed(2)+'σ of '+HL[H0]+' risk':''}.<br><span class="dim" style="font-size:11.5px">History in ${R.n} (next ${HL[S.fwdH]||S.fwdH+'d'}): ${hs&&hs.n?`${S.pair} ${sgn(hs.mS,1)}bp, continuation ${(hs.hr*100).toFixed(0)}%, t=${f(hs.t,2)}`:'n/a'}</span></div>`;}
+
+// ---------- carry ----------
+function interp(i,m){const xs=TEN.filter(t=>ok(D[t.k][i]));if(!xs.length)return null;if(m<=xs[0].m)return D[xs[0].k][i];for(let q=1;q<xs.length;q++)if(m<=xs[q].m){const a=xs[q-1],b=xs[q],w=(m-a.m)/(b.m-a.m);return D[a.k][i]*(1-w)+D[b.k][i]*w;}return D[xs[xs.length-1].k][i];}
+function renderCarry(){const i=S.i,h=.25,ff=D.ff[i];const rows=TEN.filter(t=>t.m>=1).map(t=>{const y=D[t.k][i];if(!ok(y)||!ok(ff))return null;const yy=y/100,dur=yy>0?(1-Math.pow(1+yy/2,-2*t.m))/yy:t.m;const carry=(y-ff)*100*h/dur,roll=(y-interp(i,t.m-h))*100;
+  const ch=[];for(let k=Math.max(63,i-504);k<=i;k++){if(ok(D[t.k][k])&&ok(D[t.k][k-63]))ch.push((D[t.k][k]-D[t.k][k-63])*100);}const vol=ch.length>30?std(ch):null;return{t,y,dur,carry,roll,tot:carry+roll,vol,ratio:ok(vol)?(carry+roll)/vol:null};}).filter(Boolean);
+ const best=rows.slice().sort((a,b)=>b.ratio-a.ratio)[0];
+ $('#carry').innerHTML=`<table class="t"><thead><tr><th>Tenor</th><th>Yield</th><th>Mod dur</th><th>Carry bp</th><th>Roll bp</th><th>Total bp</th><th>3m σ bp</th><th>Carry/vol</th><th>$ / ${S.dv01}k DV01</th></tr></thead><tbody>${rows.map(r=>`<tr class="${best&&r.t.k===best.t.k?'hl':''}"><td>${r.t.l}</td><td>${r.y.toFixed(2)}%</td><td>${r.dur.toFixed(1)}</td><td class="${pl(r.carry)}">${sgn(r.carry,1)}</td><td class="${pl(r.roll)}">${sgn(r.roll,1)}</td><td class="${pl(r.tot)}"><b>${sgn(r.tot,1)}</b></td><td>${f(r.vol,0)}</td><td>${f(r.ratio,2)}</td><td class="${pl(r.tot)}">${money(r.tot*S.dv01*1000)}</td></tr>`).join('')}</tbody></table>
+ <div class="callout" style="font-size:12px">Best carry/vol on the curve: <b>${best?best.t.l:'—'}</b> (${best?sgn(best.tot,1):''}bp per 3m, ${best?f(best.ratio,2):''} per unit of 3m vol). In a <b>${REG[C.sm[i]||'RANGE'].n}</b> regime, ${['RANGE','PAR_DN','BULL_FL'].includes(C.sm[i])?'carry strategies historically work well — lean in.':'carry is secondary to the directional curve move — size carry trades conservatively.'}</div>
+ <p class="dim" style="font-size:11px;margin:6px 0 0">Long-bond carry in yield bp = (y − EFFR)·¼ / ModDur; roll = y(τ) − y(τ−¼) on a linearly interpolated CMT curve. Repo ≈ EFFR.</p>`;}
+
+// ---------- risk ----------
+function renderRisk(){const i=S.i,k=S.riskTr,dv=S.dv01*1000,ps10=[];for(let j=Math.max(10,i-756);j<=i;j++){const p=trPnl(k,j-10,j);if(ok(p))ps10.push(p);}
+ ps10.sort((a,b)=>a-b);const q=(a,p)=>a[Math.floor(p*(a.length-1))];const v99=q(ps10,.01),v95=q(ps10,.05),es=mean(ps10.slice(0,Math.max(1,Math.floor(ps10.length*.025))));
+ // beta hedge for 2-leg curve trades: regress Δback on Δfront over 1y daily
+ let hedge='';const w=TR[k].w,legs=Object.keys(w);
+ if(legs.length===2){const[a,b]=legs.sort((x,y)=>TM[x]-TM[y]);const xa=[],xb=[];for(let j=Math.max(1,i-252);j<=i;j++){if(ok(D[a][j])&&ok(D[a][j-1])&&ok(D[b][j])&&ok(D[b][j-1])){xa.push((D[a][j]-D[a][j-1])*100);xb.push((D[b][j]-D[b][j-1])*100);}}
+  const ma=mean(xa),mb=mean(xb);let sab=0,saa=0;xa.forEach((x,q)=>{sab+=(x-ma)*(xb[q]-mb);saa+=(x-ma)**2;});const beta=sab/saa;
+  const corr=sab/Math.sqrt(saa*xb.reduce((s,x)=>s+(x-mb)**2,0));
+  hedge=`<div class="kv"><div><div class="k">β (Δ${TL[b]} on Δ${TL[a]}, 1y)</div><div class="v">${beta.toFixed(2)}</div></div><div><div class="k">Correlation</div><div class="v">${corr.toFixed(2)}</div></div><div><div class="k">Level-neutral sizing</div><div class="v" style="font-size:13px">${TL[a]} ${S.dv01}k : ${TL[b]} ${(S.dv01/beta).toFixed(1)}k</div></div></div>
+  <p class="dim" style="font-size:11px;margin:0 0 8px">DV01-neutral still carries level beta when β≠1. Beta-weighting the back leg (${(1/beta).toFixed(2)}×) isolates the pure slope view — standard practice on institutional curve desks.</p>`;}
+ const st=EPIS.map(e=>{const a=idxOf(e.a),b=idxOf(e.b);const sh={};TK.forEach(t=>sh[t]=ok(D[t][a])&&ok(D[t][b])?(D[t][b]-D[t][a])*100:null);let p=0,good=true;for(const t in w){if(!ok(sh[t])){good=false;break;}p+=-w[t]*sh[t];}return{e,p:good?p:null};});
+ $('#risk').innerHTML=`<div class="kv"><div><div class="k">10d VaR 95%</div><div class="v loss">${money(v95*dv)}</div></div><div><div class="k">10d VaR 99%</div><div class="v loss">${money(v99*dv)}</div></div><div><div class="k">10d ES 97.5%</div><div class="v loss">${money(es*dv)}</div></div></div>
+ ${hedge}<div class="lbl">Stress replay — historical episode moves applied to today's position</div>
+ <table class="t"><thead><tr><th>Episode</th><th>Window</th><th>Δ bp</th><th>P&L</th></tr></thead><tbody>${st.map(x=>`<tr data-jump="${idxOf(x.e.b)}"><td>${x.e.n}</td><td class="dim">${x.e.a} → ${x.e.b}</td><td class="${pl(x.p)}">${sgn(x.p,1)}</td><td class="${pl(x.p)}">${money(ok(x.p)?x.p*dv:null)}</td></tr>`).join('')}</tbody></table>
+ <p class="dim" style="font-size:11px;margin:6px 0 0">Historical simulation, 3y lookback of overlapping 10-day P&L, DV01 ${S.dv01}k per leg. Click an episode to jump there.</p>`;}
+
+// ---------- backtest ----------
+function renderBacktest(){const tr=C.bt,H=S.bt.H,el=$('#btChart'),W=el.clientWidth||500,Hc=230,pad={l:46,r:10,t:10,b:20},split=S.i;
+ const is=tr.filter(t=>t.j<=split),oos=tr.filter(t=>t.i>split);
+ let eq=0;const pts=[[260,0]];tr.forEach(t=>{eq+=t.p;pts.push([t.j,eq]);});let lo=0,hi=0;pts.forEach(p=>{lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1]);});const pp=(hi-lo)*.1||10;lo-=pp;hi+=pp;
+ const X=k=>pad.l+k/(N-1)*(W-pad.l-pad.r),Y=v=>pad.t+Hc-(v-lo)/(hi-lo)*Hc;
+ let s=`<svg width="${W}" height="${Hc+pad.t+pad.b}">`;ticks(lo,hi,5).forEach(v=>s+=`<line class="grid" x1="${pad.l}" x2="${W-pad.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pad.l-5}" y="${Y(v)+3}" text-anchor="end">${v.toFixed(0)}</text>`);
+ dateTicks(0,N-1).forEach(([k,l])=>s+=`<text x="${X(k)}" y="${Hc+pad.t+15}" text-anchor="middle">${l}</text>`);
+ s+=`<rect x="${X(split)}" y="${pad.t}" width="${Math.max(0,W-pad.r-X(split))}" height="${Hc}" fill="#2f63f0" opacity=".07"/><line x1="${X(split)}" x2="${X(split)}" y1="${pad.t}" y2="${pad.t+Hc}" stroke="#fff" stroke-dasharray="3 3"/><text x="${X(split)+4}" y="${pad.t+12}" style="fill:#8fb1ff">out-of-sample →</text>`;
+ s+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="#56688a"/>`;
+ s+=`<polyline points="${pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="#34d399" stroke-width="1.6"/>`;
+ tr.forEach(t=>s+=`<circle cx="${X(t.j)}" cy="${Y(pts[tr.indexOf(t)+1][1])}" r="1.8" fill="${t.p>0?'#34d399':'#f43f5e'}"/>`);
+ s+=`<text x="${pad.l+4}" y="${pad.t+12}">cumulative bp (per 1 DV01 unit)</text></svg>`;el.innerHTML=s;
+ const A=tstats(is,H),B=tstats(oos,H),Z=tstats(tr,H),dv=S.dv01*1000;
+ const row=(n,fn)=>`<tr><td>${n}</td>${[A,B,Z].map(x=>`<td>${x?fn(x):'—'}</td>`).join('')}</tr>`;
+ $('#btStats').innerHTML=`<table class="t"><thead><tr><th>Metric</th><th>In-sample</th><th>Out-of-sample</th><th>All</th></tr></thead><tbody>
+ ${row('Trades',x=>x.n)}${row('Hit rate',x=>(x.hit*100).toFixed(0)+'%')}${row('Avg bp / trade',x=>`<span class="${pl(x.m)}">${sgn(x.m,1)}</span>`)}${row('t-stat',x=>f(x.t,2))}${row('Sharpe (ann., active)',x=>f(x.sh,2))}${row('Total bp',x=>`<span class="${pl(x.tot)}">${sgn(x.tot,0)}</span>`)}${row('Total $',x=>`<span class="${pl(x.tot)}">${money(x.tot*dv)}</span>`)}${row('Max drawdown bp',x=>`<span class="loss">${sgn(x.dd,0)}</span>`)}${row('Best / worst',x=>sgn(x.best,0)+' / '+sgn(x.worst,0))}</tbody></table>
+ <div class="callout" style="font-size:12px">${Z?`Rule: <b>${TR[S.bt.act].n}</b> for ${HL[H]} when regime ∈ {${[...S.bt.regs].map(r=>REG[r].s).join(', ')||'any'}}${S.bt.z!=='none'?`, z ${S.bt.z==='lt'?'<':'>'} ${S.bt.z==='lt'?'−':'+'}${S.bt.zt}`:''}${S.bt.fed!=='any'?', Fed '+S.bt.fed.toLowerCase():''}${S.bt.inv!=='any'?', curve '+(S.bt.inv==='inv'?'inverted':'positive'):''}. ${Z.t>2?'Statistically meaningful edge (t > 2).':Z.t>1?'Weak edge — treat as a tilt, not a strategy.':'No reliable edge — reconsider the hypothesis.'} Move the cursor back in time to test out-of-sample robustness.`:'No trades triggered — loosen the filters.'}</div>`;}
+
+// ---------- journal ----------
+const JK='curve-regime-journal-v1';
+const jLoad=()=>{try{return JSON.parse(localStorage.getItem(JK)||'[]');}catch(e){return[];}};
+const jSave=a=>{try{localStorage.setItem(JK,JSON.stringify(a));}catch(e){}};
+function renderJournal(){const J=jLoad(),dv=S.dv01*1000;if(!J.length){$('#journal').innerHTML='<p class="dim">No hypotheses logged yet. State a thesis, pick the expression, and the desk will mark it to market and score it at horizon.</p>';return;}
+ $('#journal').innerHTML=`<table class="t"><thead><tr><th>Thesis</th><th>Entered</th><th>Trade</th><th>Status</th><th>P&L bp</th><th>P&L $</th><th></th></tr></thead><tbody>${J.map((e,q)=>{const i=idxOf(e.d),j=Math.min(i+e.H,N-1),p=trPnl(e.tr,i,j),closed=i+e.H<=N-1;
+  return`<tr><td style="white-space:normal;max-width:220px">${esc(e.th||'(no thesis)')}${e.back?' <span class="pill" style="font-size:9px">backdated</span>':''}<div class="dim" style="font-size:10.5px">${REG[e.reg]?.n||''} at entry</div></td><td>${e.d}</td><td>${TR[e.tr].n}</td><td>${closed?(p>0?'<span class="gain">✓ WIN</span>':'<span class="loss">✗ LOSS</span>'):'OPEN '+(j-i)+'/'+e.H+'d'}</td><td class="${pl(p)}">${sgn(p,1)}</td><td class="${pl(p)}">${money(ok(p)?p*dv:null)}</td><td><button class="btn ghost" data-del="${q}" style="padding:2px 8px">✕</button></td></tr>`;}).join('')}</tbody></table>`;}
+
+// ---------- memo ----------
+function genMemo(){const i=S.i,r=C.sm[i]||'RANGE',R=REG[r],[fk,bk]=PAIRS[S.pair],t=C.tayNow||{},so=C.scenOut||{},hs=C.st.fs[r],P=pcaAt(i),m=MI[i],st=strength(i);
+ const preset=PRESETS.find(p=>p.pol===S.scen.pol&&p.tp===S.scen.tp&&p.be===S.scen.be&&p.gr===S.scen.gr);
+ const bt=tstats(C.bt,S.bt.H);
+ const rich=P?P.resZ.map((z,q)=>[z,q]).sort((a,b)=>Math.abs(b[0])-Math.abs(a[0]))[0]:null;
+ return`US RATES — CURVE REGIME MEMO
+As of ${DATES[i]} · window ${HL[S.h]} · curve ${S.pair}
+
+1. REGIME
+   ${R.n} (confirmed ${S.deb}d filter). ${TL[fk]} ${sgn(C.dF[i])}bp, ${TL[bk]} ${sgn(C.dB[i])}bp → ${S.pair} ${sgn(ok(C.dF[i])?C.dB[i]-C.dF[i]:null)}bp to ${f(C.spr[i],0)}bp (1y z ${sgn(C.z[i],2)}).
+   ${st?`Slope move ${sgn(st.zS,1)}σ, level move ${sgn(st.zL,1)}σ vs trailing year.`:''}
+   Read: ${R.why}
+   History (next ${HL[S.fwdH]||S.fwdH+'d'}): ${hs&&hs.n?`${S.pair} ${sgn(hs.mS,1)}bp avg, continuation ${(hs.hr*100).toFixed(0)}%, t=${f(hs.t,2)}, n_eff=${hs.neff}`:'insufficient history'}.
+
+2. POLICY
+   EFFR ${f(t.ff,2)}%. Taylor-type rule (r*=${S.tay.rstar}%, π*=${S.tay.pistar}%, aπ=${S.tay.a}, ay=${S.tay.b}, ρ=${S.tay.rho}) implies ${f(t.r,2)}% → rule − EFFR ${sgn(t.gap)}bp.
+   Market: 2Y − EFFR ${sgn(t.mk2)}bp (${ok(t.mk2)&&t.mk2<0?'net easing':'net tightening'} priced). Core PCE ${m>=0?f(M.corepce[m],1):'—'}%, unemployment ${m>=0?f(M.unrate[m],1):'—'}% vs NAIRU ${m>=0?f(M.nairu[m],1):'—'}%.
+   Fed watch (T-bill implied, basis ${C.fw?sgn(C.fw.basis,0):'—'}bp): ${C.fw?`${C.fw.res[0].d} → ${mvName(C.fw.res[0].pHi>=.5?C.fw.res[0].hi:C.fw.res[0].lo)} ${(Math.max(C.fw.res[0].pHi,1-C.fw.res[0].pHi)*100).toFixed(0)}%, expected ${sgn(C.fw.res[0].inc,1)}bp; ${sgn(C.fw.res[C.fw.res.length-1].cum,0)}bp priced through ${C.fw.res[C.fw.res.length-1].d}`:'n/a'}.
+   10Y breakeven ${f(D.be10[i],2)}%, 10Y real ${f(D.r10[i],2)}%${ok(D.hy[i])?`, HY OAS ${f(D.hy[i],2)}%`:''}.
+
+3. HYPOTHESIS
+   ${preset?preset.n+': ':''}Fed path ${sgn(S.scen.pol)}bp vs priced, term premium ${sgn(S.scen.tp)}bp, inflation expectations ${sgn(S.scen.be)}bp, growth/r* ${sgn(S.scen.gr)}bp.
+   Implied curve move: ${TEN.map(x=>x.l+' '+sgn(so.sh?.[x.k])).join(', ')} → ${REG[so.reg]?.n||'—'}.
+
+4. TRADE
+   Primary: ${so.bestName||'—'}, DV01 $${S.dv01}k/leg. Scenario P&L ${so.best?money(Math.abs(so.best.pnl)*S.dv01*1000):'—'} (${so.best?Math.abs(so.best.sc).toFixed(2):'—'}σ of ${HL[S.h]} risk).
+   ${rich?`RV overlay: ${TEN[rich[1]].l} screens ${rich[0]>0?'cheap':'rich'} by ${Math.abs(P.res[rich[1]]).toFixed(1)}bp (${sgn(rich[0],2)}σ) on 3-factor PCA.`:''}
+   Systematic check: ${TR[S.bt.act].n} in selected regimes, ${HL[S.bt.H]} hold → ${bt?`${bt.n} trades, hit ${(bt.hit*100).toFixed(0)}%, avg ${sgn(bt.m,1)}bp, t=${f(bt.t,2)}`:'no trades'}.
+
+5. RISKS & STOPS
+   ${R.risk}
+   Stop: exit if the regime flips against the position for ${S.deb}+ sessions or the spread moves 1.5× the ${HL[S.h]} 1σ against.
+   Catalysts: next FOMC ${FOMCD.find(d=>d>=DATES[i])||'TBD'}, CPI, payrolls, refunding/auction sizes.
+`;}
+
+// ================= Fed watch =================
+const BILLS=[['b1m',1/12],['y3m',.25],['b6m',.5],['y1',1]];
+const mm=y=>y*360/365; // bond-equivalent → act/360 money-market (approx.)
+function fwAutoBasis(i){const v=[];for(let k=Math.max(0,i-252);k<=i;k++){const b=D.b1m&&D.b1m[k],e=D.ff[k];if(!ok(b)||!ok(e))continue;const t=DT[k];if(FOMCT.some(m=>m>=t&&m<=t+35))continue;v.push((mm(b)-e)*100);}
+ if(v.length<15)return 0;v.sort((a,b)=>a-b);return v[Math.floor(v.length/2)];}
+function fedWatch(i,basis){const e=D.ff[i];if(!ok(e)||!D.b1m)return null;
+ const pts=[[0,e]];BILLS.forEach(([k,m])=>{const y=D[k]&&D[k][i];if(ok(y))pts.push([m,mm(y)-basis/100]);});if(pts.length<3)return null;
+ const R=T=>{for(let q=1;q<pts.length;q++)if(T<=pts[q][0]){const[a,ya]=pts[q-1],[b,yb]=pts[q];return ya+(yb-ya)*(T-a)/(b-a);}return pts[pts.length-1][1];};
+ const t0=DT[i],mts=FOMCD.map((d,q)=>({d,t:(FOMCT[q]+1-t0)/365})).filter(m=>m.t>0&&m.t<.96);if(!mts.length)return null;
+ const lower=Math.floor(e*4+1e-6)/4,res=[];let dist=new Map([[0,1]]),cumPrev=0;
+ mts.forEach((m,q)=>{const a=m.t,b=q+1<mts.length?mts[q+1].t:Math.min(1,a+.12);if(b-a<.03)return;
+  const fw=(R(b)*b-R(a)*a)/(b-a),cum=(fw-e)*100,inc=cum-cumPrev;cumPrev=cum;const x=inc/25,n=Math.floor(x),p=x-n,nd=new Map();
+  dist.forEach((pr,lv)=>{[[lv+25*n,pr*(1-p)],[lv+25*(n+1),pr*p]].forEach(([l,w])=>{if(w>1e-9)nd.set(l,(nd.get(l)||0)+w);});});dist=nd;
+  res.push({d:m.d,days:Math.round(m.t*365),fw,cum,inc,lo:25*n,hi:25*(n+1),pHi:p,dist:new Map(dist)});});
+ return res.length?{e,lower,basis,res,pts}:null;}
+const mvName=bp=>bp===0?'Hold':(bp<0?'Cut ':'Hike ')+Math.abs(bp);
+const CK='curve-regime-cme-v1';const cmeLoad=()=>{try{return JSON.parse(localStorage.getItem(CK)||'{}');}catch(e){return{};}};const cmeSave=o=>{try{localStorage.setItem(CK,JSON.stringify(o));}catch(e){}};
+function renderFedWatch(){const i=S.i,basis=S.fw.auto?fwAutoBasis(i):S.fw.basis;if(S.fw.auto){S.fw.basis=Math.round(basis);$('#fwBasis').value=S.fw.basis;}$('#fwBasisO').textContent=sgn(basis,0)+'bp';
+ const F=fedWatch(i,basis);C.fw=F;
+ if(!F){['#fwKV','#fwTable','#fwMatrix','#fwPath','#fwHist','#fwCme'].forEach(id=>$(id).innerHTML='');$('#fwKV').innerHTML='<p class="dim">No meeting calendar or bill data for this date (calendar covers about 2021 onward).</p>';return;}
+ const n0=F.res[0],best=n0.pHi>=.5?n0.hi:n0.lo,bp=Math.max(n0.pHi,1-n0.pHi),last=F.res[F.res.length-1];
+ $('#fwKV').innerHTML=`<div><div class="k">Current target range</div><div class="v">${F.lower.toFixed(2)}–${(F.lower+.25).toFixed(2)}%</div><div class="dim" style="font-size:11px">EFFR ${F.e.toFixed(2)}%</div></div>
+ <div><div class="k">Next FOMC</div><div class="v">${n0.d}</div><div class="dim" style="font-size:11px">in ${n0.days}d</div></div>
+ <div><div class="k">Most likely</div><div class="v ${best>0?'loss':best<0?'gain':''}">${mvName(best)} · ${(bp*100).toFixed(0)}%</div></div>
+ <div><div class="k">Expected move, next mtg</div><div class="v">${sgn(n0.inc,1)}bp</div></div>
+ <div><div class="k">Priced by ${last.d.slice(0,7)}</div><div class="v">${sgn(last.cum,0)}bp</div><div class="dim" style="font-size:11px">≈ ${Math.abs(last.cum/25).toFixed(1)} ${last.cum<0?'cuts':'hikes'}</div></div>
+ <div><div class="k">Bill − EFFR basis</div><div class="v">${sgn(basis,1)}bp</div><div class="dim" style="font-size:11px">${S.fw.auto?'auto (1y median)':'manual'}</div></div>`;
+ $('#fwTable').innerHTML=`<table class="t"><thead><tr><th>Meeting</th><th>Days</th><th>Exp. rate</th><th>Δ this mtg</th><th>Cum Δ</th><th>Outcome A</th><th>Outcome B</th></tr></thead><tbody>${F.res.map(r=>`<tr><td>${r.d}${(D.fomc||[]).find(x=>x.d===r.d&&x.sep)?' <span class="pill" style="font-size:9px;padding:0 5px">SEP</span>':''}</td><td>${r.days}</td><td>${r.fw.toFixed(3)}%</td><td class="${yc(r.inc)}">${sgn(r.inc,1)}</td><td class="${yc(r.cum)}">${sgn(r.cum,0)}</td><td>${mvName(r.lo)} <b>${((1-r.pHi)*100).toFixed(0)}%</b></td><td>${mvName(r.hi)} <b>${(r.pHi*100).toFixed(0)}%</b></td></tr>`).join('')}</tbody></table>`;
+ const lv=new Set();F.res.forEach(r=>r.dist.forEach((p,l)=>{if(p>.005)lv.add(l);}));const L=[...lv].sort((a,b)=>a-b);
+ $('#fwMatrix').innerHTML=`<table class="t heat"><thead><tr><th>Meeting</th>${L.map(l=>`<th style="text-align:center;${l===0?'color:#fff':''}">${((F.lower*100+l)/100).toFixed(2)}–${((F.lower*100+l+25)/100).toFixed(2)}</th>`).join('')}</tr></thead><tbody>${F.res.map(r=>`<tr><td>${r.d}</td>${L.map(l=>{const p=r.dist.get(l)||0;return`<td style="background:rgba(${l<0?'45,212,191':l>0?'244,63,94':'143,177,255'},${(p*.85).toFixed(2)});color:${p>.4?'#fff':p>.005?'#c8d3e6':'#33415c'}">${p>.005?(p*100).toFixed(1):'·'}</td>`;}).join('')}</tr>`).join('')}</tbody></table>`;
+ // path chart
+ {const el=$('#fwPath'),W=el.clientWidth||500,H=170,pad={l:40,r:12,t:10,b:20},tay=C.tayNow&&C.tayNow.r,maxD=F.res[F.res.length-1].days+40;
+  const pts=[[0,F.e]];F.res.forEach(r=>pts.push([r.days,F.e+r.cum/100]));let lo=Math.min(...pts.map(p=>p[1])),hi=Math.max(...pts.map(p=>p[1]));if(ok(tay)){lo=Math.min(lo,tay);hi=Math.max(hi,tay);}const pp=(hi-lo)*.15||.25;lo-=pp;hi+=pp;
+  const X=d=>pad.l+d/maxD*(W-pad.l-pad.r),Y=v=>pad.t+H-(v-lo)/(hi-lo)*H;let s=`<svg width="${W}" height="${H+pad.t+pad.b}">`;
+  ticks(lo,hi,4).forEach(v=>s+=`<line class="grid" x1="${pad.l}" x2="${W-pad.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pad.l-5}" y="${Y(v)+3}" text-anchor="end">${v.toFixed(2)}</text>`);
+  let d=`M${X(0)},${Y(F.e)}`;pts.slice(1).forEach(([x,v],q)=>{d+=`H${X(x)}V${Y(v)}`;});d+=`H${X(maxD)}`;
+  s+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${Y(F.e)}" y2="${Y(F.e)}" stroke="#56688a" stroke-dasharray="3 3"/>`;
+  if(ok(tay))s+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${Y(tay)}" y2="${Y(tay)}" stroke="#8fb1ff" stroke-dasharray="6 4"/><text x="${W-pad.r}" y="${Y(tay)-4}" text-anchor="end" style="fill:#8fb1ff">Taylor rule ${tay.toFixed(2)}%</text>`;
+  s+=`<path d="${d}" fill="none" stroke="#fbbf24" stroke-width="2.2"/>`;F.res.forEach(r=>{s+=`<circle cx="${X(r.days)}" cy="${Y(F.e+r.cum/100)}" r="3.5" fill="#fbbf24"/><text x="${X(r.days)}" y="${H+pad.t+15}" text-anchor="middle">${r.d.slice(2,7)}</text>`;});
+  s+=`<text x="${pad.l+4}" y="${pad.t+10}" style="fill:#fbbf24">━ implied EFFR path</text></svg>`;el.innerHTML=s;}
+ // history
+ if(!S.playing){const el=$('#fwHist'),W=el.clientWidth||500,H=110,pad={l:40,r:12,t:8,b:18},a=Math.max(0,i-252),h1=[],h2=[];
+  for(let k=a;k<=i;k+=2){const G=fedWatch(k,S.fw.auto?basis:S.fw.basis);h1.push([k,G?G.res[0].inc:null]);const y1=D.y1[k],e=D.ff[k];h2.push([k,ok(y1)&&ok(e)?(mm(y1)-basis/100-e)*100:null]);}
+  const vals=[...h1,...h2].map(p=>p[1]).filter(ok);let lo=Math.min(0,...vals),hi=Math.max(0,...vals);const pp=(hi-lo)*.1||5;lo-=pp;hi+=pp;
+  const X=k=>pad.l+(k-a)/((i-a)||1)*(W-pad.l-pad.r),Y=v=>pad.t+H-(v-lo)/(hi-lo)*H;let s=`<svg width="${W}" height="${H+pad.t+pad.b}">`;
+  ticks(lo,hi,4).forEach(v=>s+=`<line class="grid" x1="${pad.l}" x2="${W-pad.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pad.l-5}" y="${Y(v)+3}" text-anchor="end">${v.toFixed(0)}</text>`);
+  dateTicks(a,i).forEach(([k,l])=>s+=`<text x="${X(k)}" y="${H+pad.t+14}" text-anchor="middle">${l}</text>`);
+  FOMCT.forEach((t,q)=>{if(t>=DT[a]&&t<=DT[i]){const k=idxOf(FOMCD[q]);s+=`<line x1="${X(k)}" x2="${X(k)}" y1="${pad.t}" y2="${pad.t+H}" stroke="#253553"/>`;}});
+  const pd=arr=>{let d='',pen=false;arr.forEach(([k,v])=>{if(!ok(v)){pen=false;return;}d+=(pen?'L':'M')+X(k).toFixed(1)+','+Y(v).toFixed(1);pen=true;});return d;};
+  s+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="#56688a"/><path d="${pd(h2)}" fill="none" stroke="#8fb1ff" stroke-width="1.3"/><path d="${pd(h1)}" fill="none" stroke="#fbbf24" stroke-width="1.6"/>
+  <text x="${pad.l+4}" y="${pad.t+10}" style="fill:#fbbf24">━ next-meeting Δ (bp)</text><text x="${pad.l+150}" y="${pad.t+10}" style="fill:#8fb1ff">━ 12m Δ (1Y bill − EFFR)</text><text x="${W-pad.r}" y="${pad.t+10}" text-anchor="end">│ FOMC</text></svg>`;el.innerHTML=s;}
+ // CME comparison
+ const cm=cmeLoad(),rows=F.res.slice(0,4);
+ $('#fwCme').innerHTML=`<table class="t cme"><thead><tr><th>Meeting</th><th>Model: Cut</th><th>Hold</th><th>Hike</th><th>CME: Cut %</th><th>Hold %</th><th>Hike %</th><th>Gap (model − CME)</th><th>Read</th></tr></thead><tbody>${rows.map(r=>{
+  const pm={cut:0,hold:0,hike:0};[[r.lo,1-r.pHi],[r.hi,r.pHi]].forEach(([m,p])=>{pm[m<0?'cut':m>0?'hike':'hold']+=p*100;});const c=cm[r.d]||{};const has=['cut','hold','hike'].some(k=>ok(c[k]));
+  const gap=has?(pm.hike-pm.cut)-((+c.hike||0)-(+c.cut||0)):null;
+  return`<tr><td>${r.d}</td><td>${pm.cut.toFixed(0)}%</td><td>${pm.hold.toFixed(0)}%</td><td>${pm.hike.toFixed(0)}%</td>${['cut','hold','hike'].map(k=>`<td><input type="number" min="0" max="100" data-cme="${r.d}" data-k="${k}" value="${ok(c[k])?c[k]:''}"></td>`).join('')}
+  <td class="${gap>0?'loss':gap<0?'gain':''}">${has?sgn(gap,0)+'pp':'—'}</td><td style="font-family:var(--sans);white-space:normal">${!has?'<span class="dim">enter CME probabilities</span>':Math.abs(gap)<15?'Consistent — no edge':gap>0?'Bills price more hawkish than futures → front-end bills cheap / SR3 rich':'Bills price more dovish than futures → bills rich / consider paying SOFR'}</td></tr>`;}).join('')}</tbody></table>`;}
+
+// ---------- news ----------
+const NEWS=D.news||[];
+function speakerOf(x){if(x.c!=='Speech')return null;const m=x.t.match(/^([A-Z][A-Za-z.'\- ]{2,30}?),/);return m?m[1].trim():null;}
+function toneChip(t){if(!t||(!t.h&&!t.d))return'';const s=t.s,lab=s>.2?'HAWKISH':s<-.2?'DOVISH':'BALANCED',c=s>.2?'#f43f5e':s<-.2?'#2dd4bf':'#8b9bb4';return`<span class="tchip" style="color:${c};border:1px solid ${c}">${lab} ${sgn(s,2)}</span>`;}
+function ago(d){const h=(Date.now()-Date.parse(d))/36e5;return h<24?Math.max(1,Math.round(h))+'h ago':Math.round(h/24)+'d ago';}
+function renderNews(){const cat=S.newsCat,q=(S.newsQ||'').toLowerCase();
+ const L=NEWS.filter(x=>(cat==='all'||x.c===cat)&&(!q||(x.t+' '+x.x).toLowerCase().includes(q)));
+ $('#newsSub').textContent=NEWS.length?`${NEWS.length} items · fetched ${D.generated.replace('T',' ')} · not tied to the time cursor`:'';
+ const cc={'Monetary policy':'#fbbf24','Speech':'#8fb1ff','Testimony':'#a78bfa','Press':'#56688a'};
+ $('#news').innerHTML=L.length?L.map(x=>`<div class="news-item"><div class="news-meta"><span class="tchip" style="color:${cc[x.c]};border:1px solid ${cc[x.c]}">${x.c.toUpperCase()}</span><span>${x.d.slice(0,10)}</span><span>${ago(x.d)}</span>${toneChip(x.tone)}</div><a href="${esc(x.l)}" target="_blank" rel="noopener">${esc(x.t)}</a>${x.x&&x.x!==x.t?`<p>${esc(x.x)}</p>`:''}</div>`).join(''):'<p class="dim">No items match. Run fetch_data.py to refresh the feed.</p>';
+ const T=NEWS.filter(x=>x.tone&&(x.tone.h||x.tone.d)),avg=T.length?mean(T.slice(0,10).map(x=>x.tone.s)):0;
+ const sp={};NEWS.forEach(x=>{const s=speakerOf(x);if(!s)return;const o=sp[s]||(sp[s]={n:0,t:[],last:x.d});o.n++;if(x.tone&&(x.tone.h||x.tone.d))o.t.push(x.tone.s);});
+ const pos=(avg+1)/2*100;
+ $('#tone').innerHTML=`<div class="lbl">Recent Fed communication tone (last ${Math.min(10,T.length)} scored)</div>
+ <div style="position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,#2dd4bf,#334155 50%,#f43f5e);margin:10px 0 4px"><div style="position:absolute;left:calc(${pos}% - 7px);top:-3px;width:14px;height:20px;border-radius:4px;background:#fff;box-shadow:0 0 10px rgba(255,255,255,.6)"></div></div>
+ <div class="flex" style="justify-content:space-between;font-size:11px"><span class="dn">DOVISH</span><b class="num">${sgn(avg,2)}</b><span class="up">HAWKISH</span></div>
+ <div class="lbl" style="margin-top:14px">Speakers in the feed</div>
+ <table class="t"><thead><tr><th>Official</th><th>Items</th><th>Avg tone</th><th>Latest</th></tr></thead><tbody>${Object.entries(sp).sort((a,b)=>b[1].n-a[1].n).map(([k,o])=>{const t=o.t.length?mean(o.t):null;return`<tr style="cursor:pointer" data-q="${esc(k)}"><td>${esc(k)}</td><td>${o.n}</td><td style="color:${t>.2?'#f43f5e':t<-.2?'#2dd4bf':''}">${t!=null?sgn(t,2):'—'}</td><td>${o.last.slice(5,10)}</td></tr>`;}).join('')||'<tr><td colspan=4 class="dim">No speeches in feed</td></tr>'}</tbody></table>
+ <div class="callout" style="font-size:12px">${C.fw?`Market (bills) prices <b>${sgn(C.fw.res[0].inc,0)}bp</b> at the ${C.fw.res[0].d} meeting while Fed-speak reads <b>${avg>.2?'hawkish':avg<-.2?'dovish':'balanced'}</b>. ${(avg>.2&&C.fw.res[0].inc<-5)?'Divergence: officials sound firmer than pricing → hawkish-surprise risk to the front end.':(avg<-.2&&C.fw.res[0].inc>5)?'Divergence: officials sound softer than pricing → dovish-surprise risk; front-end receivers asymmetric.':'Communication and pricing broadly aligned.'}`:'Fed watch unavailable for this date.'}</div>
+ <p class="dim" style="font-size:11px;margin:6px 0 0">Tone = (hawkish − dovish keyword hits) ÷ total, scored on the full text of policy releases, speeches and testimony. A rough heuristic, not NLP. Click a speaker to filter the feed.</p>`;}
+
+// ================= orchestration =================
+function renderCursor(){
+ if(S.pit)computeStats();
+ $('#scrub').value=S.i;const d=new Date(DATES[S.i]+'T12:00:00');$('#bigDate').innerHTML=`${DATES[S.i]}<small>${d.toLocaleDateString('en-US',{weekday:'long'})} · ${S.i===N-1?'LATEST':(N-1-S.i)+' sessions back'}</small>`;
+ renderHero();renderTiles();renderMain();renderOverview();renderCurve();renderPCA();renderStats();renderTaylor();renderFedWatch();renderEvents();renderNews();renderScenario();renderCarry();renderRisk();renderBacktest();renderJournal();
+ if(!S.playing)renderAnalogs();}
+function full(){computeCore();computeStats();computeTaylor();runBacktest();renderCursor();}
+let raf=0;function schedule(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;renderCursor();});}
+function setI(i){S.i=clamp(i,0,N-1);schedule();}
+
+// ================= wiring =================
+function seg(id,cb){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$(id+' button').forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset.v);});}
+function init(){
+ $('#dataStamp').textContent=`FRED data through ${DATES[N-1]} · built ${D.generated.replace('T',' ')}`;
+ $('#scrub').max=N-1;
+ $('#pairSel').innerHTML=Object.keys(PAIRS).map(p=>`<option>${p}</option>`).join('');
+ const trOpts=Object.keys(TR).map(k=>`<option value="${k}">${TR[k].n}</option>`).join('');
+ ['#btAct','#jTr','#riskTr'].forEach(id=>$(id).innerHTML=trOpts);$('#btAct').value='st_2s10s';$('#jTr').value='st_2s10s';$('#riskTr').value='st_2s10s';
+ $('#episodes').innerHTML='<span class="lbl" style="margin:3px 4px 0 0">Jump to</span>'+EPIS.map(e=>`<button class="chip" data-jump="${idxOf(e.b)}">${e.n}</button>`).join('')+`<button class="chip" data-jump="${N-1}">Latest</button>`;
+ $('#presets').innerHTML=PRESETS.map((p,q)=>`<button class="chip" data-preset="${q}">${p.n}</button>`).join('');
+ $('#ovl').innerHTML=OVL.map(o=>`<button class="chip ${S.ov[o.k]?'on':''}" data-ov="${o.k}"><i style="background:${o.c}"></i>${o.l}</button>`).join('');
+ $('#btRegs').innerHTML=RKEYS.map(k=>`<button class="chip ${S.bt.regs.has(k)?'on':''}" data-reg="${k}" style="${S.bt.regs.has(k)?'border-color:'+REG[k].c:''}"><span class="dot" style="background:${REG[k].c}"></span>${REG[k].s}</button>`).join('');
+ seg('#speedSeg',v=>S.speed=+v);seg('#hSeg',v=>{S.h=+v;full();});seg('#spanSeg',v=>{S.span=+v;schedule();});
+ seg('#ruleSeg',v=>{const P={t93:[.5,.5,0],bal:[.5,1,0],inr:[.5,1,.85]}[v];[S.tay.a,S.tay.b,S.tay.rho]=P;$('#ta').value=P[0];$('#tb').value=P[1];$('#rho').value=P[2];computeTaylor();schedule();});
+ $('#pairSel').onchange=e=>{S.pair=e.target.value;full();};
+ $('#thr').oninput=e=>{S.thr=+e.target.value;$('#thrO').textContent=S.thr+'bp';full();};
+ $('#deb').oninput=e=>{S.deb=+e.target.value;$('#debO').textContent=S.deb+'d';full();};
+ $('#pit').onchange=e=>{S.pit=e.target.checked;computeStats();schedule();};
+ $('#fwdH').onchange=e=>{S.fwdH=+e.target.value;computeStats();schedule();};
+ $('#scrub').oninput=e=>setI(+e.target.value);
+ const ovc=$('#overview');let drag=false;const ovSet=e=>{const r=ovc.getBoundingClientRect();setI(Math.round((e.clientX-r.left)/r.width*(N-1)));};
+ ovc.onmousedown=e=>{drag=true;ovSet(e);};addEventListener('mousemove',e=>{if(drag)ovSet(e);});addEventListener('mouseup',()=>drag=false);
+ [['#rstar','rstar'],['#pistar','pistar'],['#ta','a'],['#tb','b'],['#rho','rho']].forEach(([id,k])=>$(id).oninput=e=>{S.tay[k]=+e.target.value;computeTaylor();schedule();});
+ $('#infl').onchange=e=>{S.tay.infl=e.target.value;computeTaylor();schedule();};
+ ['pol','tp','be','gr'].forEach(k=>$('#'+k).oninput=e=>{S.scen[k]=+e.target.value;schedule();});
+ $('#dv01').oninput=e=>{S.dv01=Math.max(0,+e.target.value||0);schedule();};
+ $('#riskTr').onchange=e=>{S.riskTr=e.target.value;schedule();};
+ $('#btAct').onchange=e=>{S.bt.act=e.target.value;runBacktest();schedule();};
+ $('#btH').onchange=e=>{S.bt.H=+e.target.value;runBacktest();schedule();};
+ $('#btZ').onchange=e=>{S.bt.z=e.target.value;runBacktest();schedule();};
+ $('#btZt').oninput=e=>{S.bt.zt=+e.target.value;$('#btZtO').textContent=S.bt.zt;runBacktest();schedule();};$('#btZtO').textContent=S.bt.zt;
+ $('#btFed').onchange=e=>{S.bt.fed=e.target.value;runBacktest();schedule();};
+ $('#btInv').onchange=e=>{S.bt.inv=e.target.value;runBacktest();schedule();};
+ document.addEventListener('click',e=>{
+  const j=e.target.closest('[data-jump]');if(j){setI(+j.dataset.jump);return;}
+  const o=e.target.closest('[data-ov]');if(o){S.ov[o.dataset.ov]^=1;o.classList.toggle('on');schedule();return;}
+  const p=e.target.closest('[data-preset]');if(p){const P=PRESETS[+p.dataset.preset];['pol','tp','be','gr'].forEach(k=>{S.scen[k]=P[k];$('#'+k).value=P[k];});$$('#presets .chip').forEach(c=>c.classList.toggle('on',c===p));schedule();return;}
+  const r=e.target.closest('[data-reg]');if(r){const k=r.dataset.reg;S.bt.regs.has(k)?S.bt.regs.delete(k):S.bt.regs.add(k);r.classList.toggle('on');r.style.borderColor=S.bt.regs.has(k)?REG[k].c:'';runBacktest();schedule();return;}
+  const d=e.target.closest('[data-del]');if(d){const J=jLoad();J.splice(+d.dataset.del,1);jSave(J);renderJournal();return;}});
+ $('#jAdd').onclick=()=>{const J=jLoad();J.unshift({th:$('#jThesis').value.trim(),d:DATES[S.i],tr:$('#jTr').value,H:+$('#jH').value,reg:C.sm[S.i],back:S.i!==N-1});jSave(J);$('#jThesis').value='';renderJournal();};
+ $('#fwAuto').onchange=e=>{S.fw.auto=e.target.checked;schedule();};
+ $('#fwBasis').oninput=e=>{S.fw.auto=false;$('#fwAuto').checked=false;S.fw.basis=+e.target.value;schedule();};
+ seg('#newsSeg',v=>{S.newsCat=v;renderNews();});
+ $('#newsQ').oninput=e=>{S.newsQ=e.target.value;renderNews();};
+ document.addEventListener('change',e=>{const c=e.target.closest('[data-cme]');if(!c)return;const o=cmeLoad(),k=c.dataset.cme;o[k]=o[k]||{};o[k][c.dataset.k]=c.value===''?null:+c.value;cmeSave(o);renderFedWatch();});
+ $('#tone').addEventListener('click',e=>{const r=e.target.closest('[data-q]');if(!r)return;S.newsQ=r.dataset.q;$('#newsQ').value=S.newsQ;renderNews();});
+ $('#memoGen').onclick=()=>{$('#memo').value=genMemo();};
+ $('#memoCopy').onclick=async()=>{if(!$('#memo').value)$('#memo').value=genMemo();try{await navigator.clipboard.writeText($('#memo').value);$('#memoCopy').textContent='Copied ✓';setTimeout(()=>$('#memoCopy').textContent='Copy',1500);}catch(e){$('#memo').select();}};
+ // main chart hover/click
+ const mainEl=$('#main');
+ mainEl.addEventListener('mousemove',e=>{if(!MG||e.target.id!=='mainHit'){$('#mainTip')&&($('#mainTip').style.display='none');return;}const k=mainIdx(e),tip=$('#mainTip'),hv=$('#mainHov'),r=mainEl.getBoundingClientRect(),x=e.clientX-r.left;
+  hv.setAttribute('x1',x);hv.setAttribute('x2',x);hv.style.display='';const R=REG[C.sm[k]];
+  tip.innerHTML=`<b>${DATES[k]}</b><br>${OVL.filter(o=>S.ov[o.k]).map(o=>`<span style="color:${o.c}">${o.l}</span> ${f(D[o.k][k])}%`).join('<br>')}<br><span style="color:#8fb1ff">${S.pair}</span> ${f(C.spr[k],0)}bp · z ${sgn(C.z[k],2)}<br>${R?`<span style="color:${R.c}">■ ${R.n}</span>`:''}<br><span class="dim">click to move cursor</span>`;
+  tip.style.display='block';tip.style.left=(x+16+190>r.width?x-200:x+16)+'px';tip.style.top=(e.clientY-r.top-20)+'px';});
+ mainEl.addEventListener('mouseleave',()=>{const t=$('#mainTip');if(t)t.style.display='none';const h=$('#mainHov');if(h)h.style.display='none';});
+ mainEl.addEventListener('click',e=>{if(e.target.id==='mainHit')setI(mainIdx(e));});
+ // transport
+ let timer=null;const play=on=>{S.playing=on;$('#bPlay').textContent=on?'❚❚':'▶';clearInterval(timer);if(on){if(S.i>=N-1)S.i=Math.max(0,N-1-S.span);timer=setInterval(()=>{if(S.i>=N-1){play(false);renderAnalogs();return;}setI(S.i+S.speed);},70);}else renderAnalogs();};
+ $('#bPlay').onclick=()=>play(!S.playing);$('#bStart').onclick=()=>setI(0);$('#bEnd').onclick=()=>setI(N-1);$('#bBack').onclick=()=>setI(S.i-21);$('#bFwd').onclick=()=>setI(S.i+21);
+ addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.code==='Space'){e.preventDefault();play(!S.playing);}else if(e.key==='ArrowLeft'){e.preventDefault();setI(S.i-(e.shiftKey?21:1));}else if(e.key==='ArrowRight'){e.preventDefault();setI(S.i+(e.shiftKey?21:1));}else if(e.key==='Home')setI(0);else if(e.key==='End')setI(N-1);});
+ let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(renderCursor,120);});
+ full();
+}
+init();
+</script>
+</body>
+</html>
